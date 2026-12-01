@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { Code2, FileCode2, PanelRightClose, Plus, Trash2, Upload } from '@lucide/vue'
 const CodeEditor = defineAsyncComponent(() => import('./CodeEditor.vue'))
@@ -157,37 +158,37 @@ watch(dirty, value => emit('draftChange', value))
 defineExpose({ refresh, flushDraft })
 </script>
 <template>
-  <section id="editor-script-panel" class="script-panel" aria-label="C# 脚本面板">
+  <section id="editor-script-panel" class="script-panel" :aria-label="tr('C# 脚本面板')">
     <header class="script-heading">
-      <div><Code2 :size="17" /><strong>C# 脚本</strong><span>当前项目</span></div>
-      <button class="script-icon" aria-label="收起 C# 脚本" title="收起面板，保留草稿" @click="emit('collapse')"><PanelRightClose :size="18" /></button>
+      <div><Code2 :size="17" /><strong>{{ tr('C# 脚本') }}</strong><span>{{ tr('当前项目') }}</span></div>
+      <button class="script-icon" :aria-label="tr('收起 C# 脚本')" :title="tr('收起面板，保留草稿')" @click="emit('collapse')"><PanelRightClose :size="18" /></button>
     </header>
     <div class="script-content">
       <form class="script-create" @submit.prevent="create">
-        <label class="sr-only" for="script-name">新脚本类名</label>
-        <input id="script-name" v-model="newName" placeholder="新脚本类名" :disabled="busy || dirty" />
-        <button class="script-icon" :disabled="busy || dirty || !newName.trim()" aria-label="新建" title="新建脚本"><Plus :size="17" /></button>
-        <button type="button" class="script-icon" :disabled="busy || dirty" aria-label="导入 .cs" title="导入 .cs" @click="fileInput?.click()"><Upload :size="16" /></button>
+        <label class="sr-only" for="script-name">{{ tr('新脚本类名') }}</label>
+        <input id="script-name" v-model="newName" :placeholder="tr('新脚本类名')" :disabled="busy || dirty" />
+        <button class="script-icon" :disabled="busy || dirty || !newName.trim()" :aria-label="tr('新建')" :title="tr('新建脚本')"><Plus :size="17" /></button>
+        <button type="button" class="script-icon" :disabled="busy || dirty" :aria-label="tr('导入 .cs')" :title="tr('导入 .cs')" @click="fileInput?.click()"><Upload :size="16" /></button>
         <input ref="fileInput" hidden type="file" accept=".cs" @change="importFile" />
       </form>
-      <ul v-if="scripts.length" class="list" aria-label="项目脚本">
+      <ul v-if="scripts.length" class="list" :aria-label="tr('项目脚本')">
         <li v-for="script in scripts" :key="script.path">
-          <button :class="{ active: script.path === selected }" :aria-pressed="script.path === selected" :disabled="busy" :title="script.path" @click="select(script.path)"><FileCode2 :size="14" /><span>{{ script.path.replace('Assets/Scripts/', '') }}</span><span v-if="script.path === selected && dirty" class="draft-dot" aria-label="未保存" /></button>
+          <button :class="{ active: script.path === selected }" :aria-pressed="script.path === selected" :disabled="busy" :title="script.path" @click="select(script.path)"><FileCode2 :size="14" /><span>{{ script.path.replace('Assets/Scripts/', '') }}</span><span v-if="script.path === selected && dirty" class="draft-dot" :aria-label="tr('未保存')" /></button>
         </li>
       </ul>
       <div v-if="current" class="source-area">
-        <div class="source-heading"><span>{{ current.className }}<small>{{ dirty ? '未保存' : '已写入项目' }}</small></span><button class="script-icon" :disabled="busy" aria-label="删除" title="删除当前脚本" @click="remove"><Trash2 :size="14" /></button></div>
+        <div class="source-heading"><span>{{ current.className }}<small>{{ dirty ? tr('未保存') : tr('已写入项目') }}</small></span><button class="script-icon" :disabled="busy" :aria-label="tr('删除')" :title="tr('删除当前脚本')" @click="remove"><Trash2 :size="14" /></button></div>
         <CodeEditor :key="current.path" v-model="draft" :disabled="busy" :visible="visible" @save="save" />
-        <div class="source-footer"><span>C#</span><span>Ctrl / ⌘ + S 保存脚本</span></div>
+        <div class="source-footer"><span>C#</span><span>{{ tr('Ctrl / ⌘ + S 保存脚本') }}</span></div>
       </div>
-      <div v-else class="script-empty"><Code2 :size="30" :stroke-width="1.3" /><h2>给场景添一点逻辑。</h2><p>输入类名新建脚本，<br />或导入已有的 .cs 文件。</p></div>
-      <div v-if="rebuildNeeded" class="rebuild" role="alert"><p>脚本已修改，需要重建会话后重新编译，才能运行新代码。</p><button class="button" :disabled="busy || dirty" @click="rebuild">重建引擎会话</button><p v-if="dirty">请先保存脚本。</p></div>
-      <p v-if="message" class="message" role="alert">{{ message }}</p>
-      <ul v-if="diagnostics.length" class="diagnostics" aria-label="编译诊断"><li v-for="(diagnostic, index) in diagnostics" :key="index" :class="diagnostic.severity"><b>{{ diagnostic.code }}</b><span>{{ diagnostic.message }}</span><em v-if="diagnostic.file">{{ diagnostic.file }}:{{ diagnostic.line }}:{{ diagnostic.column }}</em></li></ul>
+      <div v-else class="script-empty"><Code2 :size="30" :stroke-width="1.3" /><h2>{{ tr('给场景添一点逻辑。') }}</h2><p>{{ tr('输入类名新建脚本，') }}<br />{{ tr('或导入已有的 .cs 文件。') }}</p></div>
+      <div v-if="rebuildNeeded" class="rebuild" role="alert"><p>{{ tr('脚本已修改，需要重建会话后重新编译，才能运行新代码。') }}</p><button class="button" :disabled="busy || dirty" @click="rebuild">{{ tr('重建引擎会话') }}</button><p v-if="dirty">{{ tr('请先保存脚本。') }}</p></div>
+      <p v-if="message" class="message" role="alert">{{ tr(message) }}</p>
+      <ul v-if="diagnostics.length" class="diagnostics" :aria-label="tr('编译诊断')"><li v-for="(diagnostic, index) in diagnostics" :key="index" :class="diagnostic.severity"><b>{{ diagnostic.code }}</b><span>{{ diagnostic.message }}</span><em v-if="diagnostic.file">{{ diagnostic.file }}:{{ diagnostic.line }}:{{ diagnostic.column }}</em></li></ul>
     </div>
     <footer class="script-actions">
-      <div class="compile-status"><span class="state" :class="stateClass">{{ state }}</span><span v-if="installed && !dirty" class="ok-note" role="status">可在场景中运行预览</span></div>
-      <div><button class="button" :disabled="busy || !current" @click="save">保存脚本</button><button class="button button-primary" :disabled="busy || !scripts.length" @click="compile">{{ busy ? '处理中…' : '编译并安装' }}</button></div>
+      <div class="compile-status"><span class="state" :class="stateClass">{{ tr(state) }}</span><span v-if="installed && !dirty" class="ok-note" role="status">{{ tr('可在场景中运行预览') }}</span></div>
+      <div><button class="button" :disabled="busy || !current" @click="save">{{ tr('保存脚本') }}</button><button class="button button-primary" :disabled="busy || !scripts.length" @click="compile">{{ busy ? tr('处理中…') : tr('编译并安装') }}</button></div>
     </footer>
   </section>
 </template>

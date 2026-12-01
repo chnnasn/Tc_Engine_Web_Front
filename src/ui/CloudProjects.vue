@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { locale, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, ArrowLeft, Mail, LockKeyhole, Eye, EyeOff, Check, ShieldCheck, LogOut, FolderOpen, Cloud, RefreshCw, ChevronRight, UserRound, Users } from '@lucide/vue'
 import AppModal from './AppModal.vue'
@@ -123,72 +124,72 @@ const resetSeconds = computed(() => Math.max(0, Math.ceil((resetResendAt.value -
 const title = computed(() => passwordMode.value === 'change' ? '更新你的密码' : passwordMode.value !== 'none' ? '找回你的账号' : switchingAccount.value ? '选择一个账号' : user.value ? '我的账号' : stage.value === 'verify' ? '检查你的收件箱' : mode.value === 'login' ? '欢迎回到创作现场。' : '从一个想法开始。')
 </script>
 <template>
-  <AppModal :title="title" wide class="account-dialog" @close="!busy && emit('close')">
+  <AppModal :title="tr(title)" wide class="account-dialog" @close="!busy && emit('close')">
     <div class="account-layout" :class="{ 'account-layout-signed': user && !switchingAccount && passwordMode === 'none' }">
       <aside class="account-story" aria-hidden="true">
         <div class="account-wordmark"><img src="/HubLogo.ico" alt="" />tomcat<span>.</span></div>
-        <div class="account-story-copy"><span class="account-eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>好玩的世界，<br />从你开始。</h2><p>收好灵感，搭起场景。<br />让下一个小世界慢慢长出来。</p></div>
+        <div class="account-story-copy"><span class="account-eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>{{ tr('好玩的世界，') }}<br />{{ tr('从你开始。') }}</h2><p>{{ tr('收好灵感，搭起场景。') }}<br />{{ tr('让下一个小世界慢慢长出来。') }}</p></div>
         <div class="account-illustration"><div class="studio-grid"></div><div class="studio-window"><i></i><i></i><i></i><i></i></div><div class="studio-step step-one"></div><div class="studio-step step-two"></div><div class="studio-block"><span>✦</span></div><div class="studio-caption"><span>YOUR NEXT WORLD</span><span>01 — ∞</span></div></div>
-        <div class="account-story-footer"><Cloud :size="16" /><span>你的创作，随时继续。</span></div>
+        <div class="account-story-footer"><Cloud :size="16" /><span>{{ tr('你的创作，随时继续。') }}</span></div>
       </aside>
       <section class="account-content" :aria-busy="busy">
-        <div class="account-heading"><span class="account-eyebrow">{{ user ? 'YOUR CREATIVE ACCOUNT' : 'WELCOME TO TOMCAT' }}</span><h2>{{ title }}</h2><p>{{ passwordMode === 'change' ? '为你的创作空间换一把新钥匙。' : passwordMode !== 'none' ? '验证邮箱后，就可以设置新密码。' : user ? '管理登录信息，继续你的创作。' : stage === 'verify' ? '最后一步，验证这个邮箱属于你。' : mode === 'login' ? '登录邮箱，接着完成上次的灵感。' : '用邮箱创建账号，开启你的创作空间。' }}</p></div>
-        <div v-if="error" class="account-message account-message-error" role="alert">{{ error }}</div>
-        <div v-if="notice" class="account-message" role="status"><Check :size="16" />{{ notice }}</div>
+        <div class="account-heading"><span class="account-eyebrow">{{ user ? 'YOUR CREATIVE ACCOUNT' : 'WELCOME TO TOMCAT' }}</span><h2>{{ tr(title) }}</h2><p>{{ passwordMode === 'change' ? tr('为你的创作空间换一把新钥匙。') : passwordMode !== 'none' ? tr('验证邮箱后，就可以设置新密码。') : user ? tr('管理登录信息，继续你的创作。') : stage === 'verify' ? tr('最后一步，验证这个邮箱属于你。') : mode === 'login' ? tr('登录邮箱，接着完成上次的灵感。') : tr('用邮箱创建账号，开启你的创作空间。') }}</p></div>
+        <div v-if="error" class="account-message account-message-error" role="alert">{{ tr(error) }}</div>
+        <div v-if="notice" class="account-message" role="status"><Check :size="16" />{{ tr(notice) }}</div>
 
         <form v-if="passwordMode !== 'none'" class="account-form" @submit.prevent="submitPassword">
           <template v-if="passwordMode === 'forgot'">
-            <label for="recovery-email">邮箱地址</label><div class="account-input"><Mail :size="18" /><input id="recovery-email" v-model="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" :disabled="busy" /></div>
+            <label for="recovery-email">{{ tr('邮箱地址') }}</label><div class="account-input"><Mail :size="18" /><input id="recovery-email" v-model="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" :disabled="busy" /></div>
           </template>
           <template v-else>
             <template v-if="passwordMode === 'reset'">
               <div class="verification-address"><Mail :size="18" /><span>{{ email }}</span></div>
-              <label for="recovery-code">六位验证码</label><input id="recovery-code" v-model="code" class="account-code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" required :disabled="busy" />
-              <button type="button" class="account-text-link resend-link" :disabled="busy || resetSeconds > 0" @click="passwordMode = 'forgot'; code = ''; newPassword = ''; confirmPassword = ''">{{ resetSeconds ? `${resetSeconds} 秒后可重发` : '重新发送验证码' }}</button>
+              <label for="recovery-code">{{ tr('六位验证码') }}</label><input id="recovery-code" v-model="code" class="account-code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" required :disabled="busy" />
+              <button type="button" class="account-text-link resend-link" :disabled="busy || resetSeconds > 0" @click="passwordMode = 'forgot'; code = ''; newPassword = ''; confirmPassword = ''">{{ resetSeconds ? tr('{name} 秒后可重发', resetSeconds) : tr('重新发送验证码') }}</button>
             </template>
-            <template v-else><label for="current-password">当前密码</label><div class="account-input"><LockKeyhole :size="18" /><input id="current-password" v-model="password" type="password" autocomplete="current-password" required maxlength="128" :disabled="busy" /></div></template>
-            <label for="new-password">新密码</label><div class="account-input"><LockKeyhole :size="18" /><input id="new-password" v-model="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" :disabled="busy" /></div>
-            <label for="confirm-password">确认新密码</label><div class="account-input"><LockKeyhole :size="18" /><input id="confirm-password" v-model="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" :disabled="busy" /></div>
-            <p class="account-hint">至少 12 个字符。更新后，所有设备需要重新登录。</p>
+            <template v-else><label for="current-password">{{ tr('当前密码') }}</label><div class="account-input"><LockKeyhole :size="18" /><input id="current-password" v-model="password" type="password" autocomplete="current-password" required maxlength="128" :disabled="busy" /></div></template>
+            <label for="new-password">{{ tr('新密码') }}</label><div class="account-input"><LockKeyhole :size="18" /><input id="new-password" v-model="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" :disabled="busy" /></div>
+            <label for="confirm-password">{{ tr('确认新密码') }}</label><div class="account-input"><LockKeyhole :size="18" /><input id="confirm-password" v-model="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" :disabled="busy" /></div>
+            <p class="account-hint">{{ tr('至少 12 个字符。更新后，所有设备需要重新登录。') }}</p>
           </template>
-          <button class="account-submit" :disabled="busy || passwordMode === 'forgot' && resetSeconds > 0">{{ busy ? '处理中…' : passwordMode === 'forgot' ? '发送重置验证码' : passwordMode === 'reset' ? '重置密码' : '确认修改密码' }}<ArrowRight :size="18" /></button>
-          <button type="button" class="account-back" :disabled="busy" @click="openPassword('none')"><ArrowLeft :size="15" />{{ user ? '返回账号' : '返回登录' }}</button>
+          <button class="account-submit" :disabled="busy || passwordMode === 'forgot' && resetSeconds > 0">{{ busy ? tr('处理中…') : passwordMode === 'forgot' ? tr('发送重置验证码') : passwordMode === 'reset' ? tr('重置密码') : tr('确认修改密码') }}<ArrowRight :size="18" /></button>
+          <button type="button" class="account-back" :disabled="busy" @click="openPassword('none')"><ArrowLeft :size="15" />{{ user ? tr('返回账号') : tr('返回登录') }}</button>
         </form>
 
         <form v-else-if="!user || switchingAccount" class="account-form" @submit.prevent="signIn">
           <template v-if="stage === 'credentials'">
-            <section v-if="mode === 'login' && savedAccounts.length" class="remembered-accounts" aria-label="选择已保存账号"><h3>选择已保存的账号</h3><div v-for="item in savedAccounts" :key="item.id" class="remembered-account"><button type="button" :disabled="busy" :aria-label="`登录已保存账号 ${item.email}`" @click="selectSaved(item)"><span class="saved-avatar"><img v-if="item.avatarUrl" :src="item.avatarUrl" alt="" /><span v-else>{{ (item.displayName || item.email).slice(0, 1) }}</span></span><span><strong>{{ item.displayName || item.email }}</strong><small>{{ item.email }}</small></span></button><button type="button" class="account-text-link" :disabled="busy" :aria-label="`移除已保存账号 ${item.email}`" @click="removeSaved(item)">移除</button></div><p class="account-hint">有效期内点选即可登录，最多保存 8 个账号。</p></section>
-            <div class="account-tabs" aria-label="选择登录方式"><button type="button" aria-label="切换到登录" :aria-pressed="mode === 'login'" :class="{ selected: mode === 'login' }" :disabled="busy" @click="mode !== 'login' && switchMode()">登录</button><button type="button" aria-label="切换到注册" :aria-pressed="mode === 'register'" :class="{ selected: mode === 'register' }" :disabled="busy" @click="mode !== 'register' && switchMode()">创建账号</button></div>
-            <label for="cloud-email">邮箱地址</label><div class="account-input"><Mail :size="18" /><input id="cloud-email" v-model="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" :disabled="busy" /></div>
-            <div class="account-label-row"><label for="cloud-password">密码</label><button v-if="mode === 'login'" type="button" class="account-text-link" :disabled="busy" @click="openPassword('forgot')">忘记密码</button></div>
-            <div class="account-input"><LockKeyhole :size="18" /><input id="cloud-password" v-model="password" :type="showPassword ? 'text' : 'password'" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" :placeholder="mode === 'login' ? '输入你的密码' : '至少 12 个字符'" required :minlength="mode === 'register' ? 12 : undefined" maxlength="128" :disabled="busy" /><button type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" :aria-pressed="showPassword" @click="showPassword = !showPassword"><EyeOff v-if="showPassword" :size="17" /><Eye v-else :size="17" /></button></div>
-            <p v-if="mode === 'register'" class="account-hint">我们会发送一封验证邮件，验证后即可开始创作。</p>
-            <label class="remember-account"><input v-model="rememberMe" type="checkbox" :disabled="busy" />在此浏览器记住此账号，30 天内免重复登录</label>
+            <section v-if="mode === 'login' && savedAccounts.length" class="remembered-accounts" :aria-label="tr('选择已保存账号')"><h3>{{ tr('选择已保存的账号') }}</h3><div v-for="item in savedAccounts" :key="item.id" class="remembered-account"><button type="button" :disabled="busy" :aria-label="tr('登录已保存账号 {name}', item.email)" @click="selectSaved(item)"><span class="saved-avatar"><img v-if="item.avatarUrl" :src="item.avatarUrl" alt="" /><span v-else>{{ (item.displayName || item.email).slice(0, 1) }}</span></span><span><strong>{{ item.displayName || item.email }}</strong><small>{{ item.email }}</small></span></button><button type="button" class="account-text-link" :disabled="busy" :aria-label="tr('移除已保存账号 {name}', item.email)" @click="removeSaved(item)">{{ tr('移除') }}</button></div><p class="account-hint">{{ tr('有效期内点选即可登录，最多保存 8 个账号。') }}</p></section>
+            <div class="account-tabs" :aria-label="tr('选择登录方式')"><button type="button" :aria-label="tr('切换到登录')" :aria-pressed="mode === 'login'" :class="{ selected: mode === 'login' }" :disabled="busy" @click="mode !== 'login' && switchMode()">{{ tr('登录') }}</button><button type="button" :aria-label="tr('切换到注册')" :aria-pressed="mode === 'register'" :class="{ selected: mode === 'register' }" :disabled="busy" @click="mode !== 'register' && switchMode()">{{ tr('创建账号') }}</button></div>
+            <label for="cloud-email">{{ tr('邮箱地址') }}</label><div class="account-input"><Mail :size="18" /><input id="cloud-email" v-model="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" :disabled="busy" /></div>
+            <div class="account-label-row"><label for="cloud-password">{{ tr('密码') }}</label><button v-if="mode === 'login'" type="button" class="account-text-link" :disabled="busy" @click="openPassword('forgot')">{{ tr('忘记密码') }}</button></div>
+            <div class="account-input"><LockKeyhole :size="18" /><input id="cloud-password" v-model="password" :type="showPassword ? 'text' : 'password'" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" :placeholder="mode === 'login' ? tr('输入你的密码') : tr('至少 12 个字符')" required :minlength="mode === 'register' ? 12 : undefined" maxlength="128" :disabled="busy" /><button type="button" :aria-label="showPassword ? tr('隐藏密码') : tr('显示密码')" :aria-pressed="showPassword" @click="showPassword = !showPassword"><EyeOff v-if="showPassword" :size="17" /><Eye v-else :size="17" /></button></div>
+            <p v-if="mode === 'register'" class="account-hint">{{ tr('我们会发送一封验证邮件，验证后即可开始创作。') }}</p>
+            <label class="remember-account"><input v-model="rememberMe" type="checkbox" :disabled="busy" />{{ tr('在此浏览器记住此账号，30 天内免重复登录') }}</label>
           </template>
           <template v-else>
             <div class="verification-address"><Mail :size="18" /><span>{{ email }}</span></div>
-            <label for="cloud-code">六位验证码</label><input id="cloud-code" v-model="code" class="account-code" inputmode="numeric" autocomplete="one-time-code" required placeholder="000000" pattern="[0-9]{6}" maxlength="6" :disabled="busy" />
-            <div class="account-resend"><span>没有收到邮件？</span><button type="button" class="account-text-link" :disabled="busy || resendSeconds > 0" @click="perform(sendCode)">{{ resendSeconds ? `${resendSeconds} 秒后可重发` : '重新发送验证码' }}</button></div>
+            <label for="cloud-code">{{ tr('六位验证码') }}</label><input id="cloud-code" v-model="code" class="account-code" inputmode="numeric" autocomplete="one-time-code" required placeholder="000000" pattern="[0-9]{6}" maxlength="6" :disabled="busy" />
+            <div class="account-resend"><span>{{ tr('没有收到邮件？') }}</span><button type="button" class="account-text-link" :disabled="busy || resendSeconds > 0" @click="perform(sendCode)">{{ resendSeconds ? tr('{name} 秒后可重发', resendSeconds) : tr('重新发送验证码') }}</button></div>
           </template>
-          <button class="account-submit" :disabled="busy">{{ busy ? '处理中…' : stage === 'verify' ? '验证邮箱并创建账号' : mode === 'login' ? '登录' : '发送验证码' }}<ArrowRight :size="18" /></button>
-          <button v-if="stage === 'verify'" type="button" class="account-back" :disabled="busy" @click="stage = 'credentials'; token = ''; notice = ''; error = ''"><ArrowLeft :size="15" />修改邮箱</button>
-          <p class="account-form-footer"><ShieldCheck :size="15" />{{ mode === 'login' ? '登录后，即可同步你的创作。' : '邮箱仅用于登录、验证和账号找回。' }}</p>
+          <button class="account-submit" :disabled="busy">{{ busy ? tr('处理中…') : stage === 'verify' ? tr('验证邮箱并创建账号') : mode === 'login' ? tr('登录') : tr('发送验证码') }}<ArrowRight :size="18" /></button>
+          <button v-if="stage === 'verify'" type="button" class="account-back" :disabled="busy" @click="stage = 'credentials'; token = ''; notice = ''; error = ''"><ArrowLeft :size="15" />{{ tr('修改邮箱') }}</button>
+          <p class="account-form-footer"><ShieldCheck :size="15" />{{ mode === 'login' ? tr('登录后，即可同步你的创作。') : tr('邮箱仅用于登录、验证和账号找回。') }}</p>
         </form>
 
         <div v-else class="account-dashboard">
           <div class="account-identity"><UserIdentity :id="user.id" :name="user.displayName || user.email" :avatar-url="user.avatarUrl" :is-admin="user.isAdmin" @click="emit('close')" /></div>
-          <AppLink href="/profile" class="account-setting" @click="emit('close')"><span class="setting-icon"><UserRound :size="19" /></span><span><strong>个人主页与资料</strong><small>上传头像，修改昵称</small></span><ChevronRight :size="18" /></AppLink>
-          <button class="account-setting" :disabled="busy" @click="switchingAccount = true; mode = 'login'; stage = 'credentials'; rememberMe = false; email = ''; password = ''; loadSaved()"><span class="setting-icon"><Users :size="19" /></span><span><strong>切换账号</strong><small>选择已保存账号或使用其他账号登录</small></span><ChevronRight :size="18" /></button>
-          <div class="account-section-label">账号与安全</div>
-          <button class="account-setting" aria-label="修改密码" :disabled="busy" @click="openPassword('change')"><span class="setting-icon"><LockKeyhole :size="19" /></span><span><strong>登录密码</strong><small>更新密码，保护你的创作空间</small></span><ChevronRight :size="18" /></button>
-          <template v-if="project"><div class="account-project-card"><FolderOpen :size="22" /><h3>{{ project.name }}</h3><p>{{ binding ? '项目已关联云端，编辑器中可随时保存。' : '关联云端，保存场景、配置和资源。' }}</p><button class="account-submit" :disabled="busy" @click="create">{{ binding ? '另建云端项目' : '创建云端项目并关联' }}<ArrowRight :size="17" /></button></div></template>
+          <AppLink href="/profile" class="account-setting" @click="emit('close')"><span class="setting-icon"><UserRound :size="19" /></span><span><strong>{{ tr('个人主页与资料') }}</strong><small>{{ tr('上传头像，修改昵称') }}</small></span><ChevronRight :size="18" /></AppLink>
+          <button class="account-setting" :disabled="busy" @click="switchingAccount = true; mode = 'login'; stage = 'credentials'; rememberMe = false; email = ''; password = ''; loadSaved()"><span class="setting-icon"><Users :size="19" /></span><span><strong>{{ tr('切换账号') }}</strong><small>{{ tr('选择已保存账号或使用其他账号登录') }}</small></span><ChevronRight :size="18" /></button>
+          <div class="account-section-label">{{ tr('账号与安全') }}</div>
+          <button class="account-setting" :aria-label="tr('修改密码')" :disabled="busy" @click="openPassword('change')"><span class="setting-icon"><LockKeyhole :size="19" /></span><span><strong>{{ tr('登录密码') }}</strong><small>{{ tr('更新密码，保护你的创作空间') }}</small></span><ChevronRight :size="18" /></button>
+          <template v-if="project"><div class="account-project-card"><FolderOpen :size="22" /><h3>{{ project.name }}</h3><p>{{ binding ? tr('项目已关联云端，编辑器中可随时保存。') : tr('关联云端，保存场景、配置和资源。') }}</p><button class="account-submit" :disabled="busy" @click="create">{{ binding ? tr('另建云端项目') : tr('创建云端项目并关联') }}<ArrowRight :size="17" /></button></div></template>
           <template v-if="allowRestore">
-            <div class="account-section-label account-project-heading"><span>云端项目 <span class="account-count">{{ projects.length }}</span></span><button class="account-text-link" :disabled="busy" @click="perform(refresh)"><RefreshCw :size="13" />刷新</button></div>
-            <ul class="account-projects"><li v-for="item in projects" :key="item.id"><button :class="{ selected: selected?.id === item.id }" :disabled="busy" @click="choose(item)"><FolderOpen :size="20" /><span><strong>{{ item.name }}</strong><small>{{ item.currentRevisionId ? '已有云端修订' : '尚未保存' }}</small></span><ChevronRight :size="16" /></button></li></ul>
-            <div v-if="!projects.length && !busy" class="account-empty"><FolderOpen :size="28" /><strong>你的第一个世界，等你开始</strong><p>创建项目后，就能在这里找到云端记录。</p></div>
-            <div v-if="selected" class="account-restore"><label class="field-label" for="cloud-revision">{{ selected.name }} · 恢复版本</label><select id="cloud-revision" v-model="revision" class="text-input"><option value="">最新修订</option><option v-for="item in revisions" :key="item.revisionId" :value="item.revisionId">{{ new Date(item.createdAt).toLocaleString() }}{{ item.aiCheckpoint ? ` · AI ${item.aiCheckpoint.phase === 'start' ? '开始' : '结束'}` : '' }}</option></select><p class="account-hint">恢复为独立副本，不覆盖当前编辑内容。</p><button class="account-submit" :disabled="busy || !selected.currentRevisionId" @click="restore">{{ busy ? '校验并下载中…' : '恢复为本地副本' }}<ArrowRight :size="17" /></button></div>
+            <div class="account-section-label account-project-heading"><span>{{ tr('云端项目') }} <span class="account-count">{{ projects.length }}</span></span><button class="account-text-link" :disabled="busy" @click="perform(refresh)"><RefreshCw :size="13" />{{ tr('刷新') }}</button></div>
+            <ul class="account-projects"><li v-for="item in projects" :key="item.id"><button :class="{ selected: selected?.id === item.id }" :disabled="busy" @click="choose(item)"><FolderOpen :size="20" /><span><strong>{{ item.name }}</strong><small>{{ item.currentRevisionId ? tr('已有云端修订') : tr('尚未保存') }}</small></span><ChevronRight :size="16" /></button></li></ul>
+            <div v-if="!projects.length && !busy" class="account-empty"><FolderOpen :size="28" /><strong>{{ tr('你的第一个世界，等你开始') }}</strong><p>{{ tr('创建项目后，就能在这里找到云端记录。') }}</p></div>
+            <div v-if="selected" class="account-restore"><label class="field-label" for="cloud-revision">{{ selected.name }} {{ tr('· 恢复版本') }}</label><select id="cloud-revision" v-model="revision" class="text-input"><option value="">{{ tr('最新修订') }}</option><option v-for="item in revisions" :key="item.revisionId" :value="item.revisionId">{{ new Date(item.createdAt).toLocaleString(locale) }}{{ item.aiCheckpoint ? ` · AI ${item.aiCheckpoint.phase === 'start' ? tr('开始') : tr('结束')}` : '' }}</option></select><p class="account-hint">{{ tr('恢复为独立副本，不覆盖当前编辑内容。') }}</p><button class="account-submit" :disabled="busy || !selected.currentRevisionId" @click="restore">{{ busy ? tr('校验并下载中…') : tr('恢复为本地副本') }}<ArrowRight :size="17" /></button></div>
           </template>
-          <button class="account-signout" :disabled="busy" @click="signOut"><LogOut :size="16" />退出账号</button>
+          <button class="account-signout" :disabled="busy" @click="signOut"><LogOut :size="16" />{{ tr('退出账号') }}</button>
         </div>
       </section>
     </div>

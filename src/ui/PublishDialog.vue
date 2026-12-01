@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Check, CloudUpload, ExternalLink, LoaderCircle, TriangleAlert, Undo2 } from '@lucide/vue'
 import AppModal from './AppModal.vue'
@@ -47,7 +48,7 @@ async function submit() {
 }
 async function withdraw() {
   if (!props.projectId || withdrawing.value) return
-  if (!window.confirm('取消发布后，玩家将无法再打开这个作品。确定取消发布吗？')) return
+  if (!window.confirm(tr('取消发布后，玩家将无法再打开这个作品。确定取消发布吗？'))) return
   withdrawing.value = true
   try {
     await unpublishProject(props.projectId)
@@ -67,36 +68,36 @@ onMounted(async () => {
 onBeforeUnmount(() => { request++; stopPolling() })
 </script>
 <template>
-  <AppModal title="发布作品" @close="emit('close')">
+  <AppModal :title="tr('发布作品')" @close="emit('close')">
     <template v-if="!projectId">
-      <p class="local-note">请先打开编辑器，将项目保存到云端后再发布。</p>
-      <div class="dialog-actions"><button class="button" @click="emit('close')">知道了</button></div>
+      <p class="local-note">{{ tr('请先打开编辑器，将项目保存到云端后再发布。') }}</p>
+      <div class="dialog-actions"><button class="button" @click="emit('close')">{{ tr('知道了') }}</button></div>
     </template>
     <template v-else>
-      <p v-if="dirty" class="local-note">项目有尚未同步到云端的内容。请先打开编辑器并“保存到云端”，再回来发布。</p>
+      <p v-if="dirty" class="local-note">{{ tr('项目有尚未同步到云端的内容。请先打开编辑器并“保存到云端”，再回来发布。') }}</p>
       <div v-if="pending" class="publish-state" role="status">
         <LoaderCircle :size="20" class="spin" />
-        <div><strong>{{ queued ? '等待构建…' : '正在打包作品…' }}</strong><p>{{ queued ? '发布任务已排队，构建资源可用后会自动开始。' : '正在把你的项目打包成游戏包。' }}可以关闭对话框，稍后再回来看结果。</p></div>
+        <div><strong>{{ queued ? tr('等待构建…') : tr('正在打包作品…') }}</strong><p>{{ queued ? tr('发布任务已排队，构建资源可用后会自动开始。') : tr('正在把你的项目打包成游戏包。') }}{{ tr('可以关闭对话框，稍后再回来看结果。') }}</p></div>
       </div>
       <div v-else-if="failed" class="publish-state failed" role="alert">
         <TriangleAlert :size="20" />
-        <div><strong>发布失败</strong><p>{{ state?.error || '打包工具未能产出游戏包。' }}</p></div>
+        <div><strong>{{ tr('发布失败') }}</strong><p>{{ state?.error || tr('打包工具未能产出游戏包。') }}</p></div>
       </div>
       <div v-else-if="published" class="publish-state ok">
         <Check :size="20" />
-        <div><strong>已发布</strong><p>玩家可以在“玩家作品”页面打开这个作品。</p></div>
+        <div><strong>{{ tr('已发布') }}</strong><p>{{ tr('玩家可以在“玩家作品”页面打开这个作品。') }}</p></div>
       </div>
       <form @submit.prevent="submit">
-        <label class="field-label" for="publish-title">作品名称</label>
-        <input id="publish-title" v-model="title" class="text-input" required maxlength="64" placeholder="给作品一个响亮的名字" />
-        <label class="field-label" for="publish-description">作品介绍</label>
-        <textarea id="publish-description" v-model="description" class="text-input compose-textarea" maxlength="1000" placeholder="向玩家介绍你的世界。"></textarea>
-        <p class="local-note">发布的是最近一次云端保存的完整项目；已发布后可随时更新或取消发布。</p>
+        <label class="field-label" for="publish-title">{{ tr('作品名称') }}</label>
+        <input id="publish-title" v-model="title" class="text-input" required maxlength="64" :placeholder="tr('给作品一个响亮的名字')" />
+        <label class="field-label" for="publish-description">{{ tr('作品介绍') }}</label>
+        <textarea id="publish-description" v-model="description" class="text-input compose-textarea" maxlength="1000" :placeholder="tr('向玩家介绍你的世界。')"></textarea>
+        <p class="local-note">{{ tr('发布的是最近一次云端保存的完整项目；已发布后可随时更新或取消发布。') }}</p>
         <div class="dialog-actions">
-          <button v-if="published || failed || pending" type="button" class="button" :disabled="withdrawing" @click="withdraw"><Undo2 :size="15" />{{ withdrawing ? '取消中…' : '取消发布' }}</button>
-          <AppLink v-if="published" :href="`/play/${projectId}`" class="button button-primary">打开游玩页面<ExternalLink :size="15" /></AppLink>
+          <button v-if="published || failed || pending" type="button" class="button" :disabled="withdrawing" @click="withdraw"><Undo2 :size="15" />{{ withdrawing ? tr('取消中…') : tr('取消发布') }}</button>
+          <AppLink v-if="published" :href="`/play/${projectId}`" class="button button-primary">{{ tr('打开游玩页面') }}<ExternalLink :size="15" /></AppLink>
           <button type="submit" class="button button-primary" :disabled="dirty || submitting || pending || !title.trim()">
-            <CloudUpload :size="15" />{{ queued ? '排队中…' : pending ? '打包中…' : failed ? '重新发布' : published ? '更新发布' : '发布' }}
+            <CloudUpload :size="15" />{{ queued ? tr('排队中…') : pending ? tr('打包中…') : failed ? tr('重新发布') : published ? tr('更新发布') : tr('发布') }}
           </button>
         </div>
       </form>

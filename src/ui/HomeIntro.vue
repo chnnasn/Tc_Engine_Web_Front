@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, ref } from 'vue'
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Layers, MousePointer2, Play, Plus } from '@lucide/vue'
 import AppLink from './AppLink.vue'
@@ -30,16 +31,16 @@ function explore() { document.getElementById('discover-title')?.scrollIntoView({
 <template>
   <section class="home-intro" aria-labelledby="intro-title">
     <div class="intro-copy">
-      <span class="intro-kicker">TC FUN · 给好玩的想法一个开始</span>
-      <h1 id="intro-title">有个想法？<br />让它<span>玩起来。</span></h1>
-      <p class="intro-lead">从一场小小的冒险，<br />到一个属于你的世界。</p>
-      <div class="intro-switch" role="tablist" aria-label="选择体验方式">
-        <button v-for="tab in (['play', 'create'] as const)" :id="`intro-tab-${tab}`" :key="tab" role="tab" :aria-selected="mode === tab" :tabindex="mode === tab ? 0 : -1" aria-controls="intro-experience" @click="chooseMode(tab)" @keydown="switchTab">{{ tab === 'play' ? '先玩一会儿' : '开始创作' }}</button>
+      <span class="intro-kicker">{{ tr('TC FUN · 给好玩的想法一个开始') }}</span>
+      <h1 id="intro-title">{{ tr('有个想法？') }}<br />{{ tr('让它') }} <span>{{ tr('玩起来。') }}</span></h1>
+      <p class="intro-lead">{{ tr('从一场小小的冒险，') }}<br />{{ tr('到一个属于你的世界。') }}</p>
+      <div class="intro-switch" role="tablist" :aria-label="tr('选择体验方式')">
+        <button v-for="tab in (['play', 'create'] as const)" :id="`intro-tab-${tab}`" :key="tab" role="tab" :aria-selected="mode === tab" :tabindex="mode === tab ? 0 : -1" aria-controls="intro-experience" @click="chooseMode(tab)" @keydown="switchTab">{{ tab === 'play' ? tr('先玩一会儿') : tr('开始创作') }}</button>
       </div>
       <div class="intro-action">
-        <template v-if="mode === 'play' && sample"><AppLink class="button button-dark" :href="`/games/${sample.id}`">打开{{ sample.title }} <ArrowUpRight :size="17" /></AppLink><span>无需下载 · 从云端示例开始</span></template>
-        <template v-else-if="mode === 'play'"><span>云端示例加载后即可试玩</span></template>
-        <template v-else><button class="button button-dark" @click="emit('create')">创建我的项目 <Plus :size="17" /></button><span>登录后创作 · 项目保存到云端</span></template>
+        <template v-if="mode === 'play' && sample"><AppLink class="button button-dark" :href="`/games/${sample.id}`">{{ tr('打开') }}{{ sample.title }} <ArrowUpRight :size="17" /></AppLink><span>{{ tr('无需下载 · 从云端示例开始') }}</span></template>
+        <template v-else-if="mode === 'play'"><span>{{ tr('云端示例加载后即可试玩') }}</span></template>
+        <template v-else><button class="button button-dark" @click="emit('create')">{{ tr('创建我的项目') }} <Plus :size="17" /></button><span>{{ tr('登录后创作 · 项目保存到云端') }}</span></template>
       </div>
     </div>
 
@@ -47,21 +48,21 @@ function explore() { document.getElementById('discover-title')?.scrollIntoView({
       <Transition name="experience" mode="out-in">
         <div v-if="mode === 'play'" key="play" class="intro-play">
           <template v-if="sample">
-          <AppLink :href="`/games/${sample.id}`" class="intro-art" :aria-label="`体验${sample.title}`"><ArtworkView :src="sample.image" :alt="sample.title" eager /><span class="intro-play-button"><Play :size="18" fill="currentColor" /> 即刻体验</span></AppLink>
-          <div class="intro-game-caption"><span><small>内置引擎示例 / {{ String(selected + 1).padStart(2, '0') }}</small><strong>{{ sample.title }}</strong></span><span>{{ sample.category }} <ArrowUpRight :size="17" /></span></div>
-          <div class="intro-samples" aria-label="选择示例"><button v-for="(game, index) in samples" :key="game.id" :aria-pressed="selected === index" @click="selected = index">{{ game.title }}</button></div>
+          <AppLink :href="`/games/${sample.id}`" class="intro-art" :aria-label="tr('体验{name}', sample.title)"><ArtworkView :src="sample.image" :alt="sample.title" eager /><span class="intro-play-button"><Play :size="18" fill="currentColor" /> {{ tr('即刻体验') }}</span></AppLink>
+          <div class="intro-game-caption"><span><small>{{ tr('内置引擎示例 /') }} {{ String(selected + 1).padStart(2, '0') }}</small><strong>{{ sample.title }}</strong></span><span>{{ sample.category }} <ArrowUpRight :size="17" /></span></div>
+          <div class="intro-samples" :aria-label="tr('选择示例')"><button v-for="(game, index) in samples" :key="game.id" :aria-pressed="selected === index" @click="selected = index">{{ game.title }}</button></div>
           </template>
-          <p v-else>云端示例加载后即可试玩</p>
+          <p v-else>{{ tr('云端示例加载后即可试玩') }}</p>
         </div>
         <div v-else key="create" class="intro-create">
-          <div class="preview-topline"><span><Layers :size="14" /> 我的第一个游戏</span><span>交互预览</span></div>
-          <div class="scene-sketch" :class="`scene-step-${step}`" aria-hidden="true"><span class="sketch-axis axis-x" /><span class="sketch-axis axis-y" /><div class="sketch-platform" /><div class="sketch-player"><span>Player</span></div><MousePointer2 class="sketch-cursor" :size="27" /><div v-if="step === 1" class="sketch-message">把 Player 向右移动一点 <Check :size="15" /></div><span v-if="step === 2" class="sketch-running"><Play :size="12" fill="currentColor" /> 预览中</span></div>
-          <div class="intro-step-copy" aria-live="polite"><strong>{{ steps[step].title }}</strong><p>{{ steps[step].description }}</p></div>
-          <div class="intro-steps" aria-label="创作流程"><button v-for="(label, index) in ['添加对象', 'AI 修改', '运行预览']" :key="label" :aria-pressed="step === index" @click="step = index"><span>{{ index + 1 }}</span>{{ label }}<ArrowRight v-if="index < 2" :size="13" /></button></div>
+          <div class="preview-topline"><span><Layers :size="14" /> {{ tr('我的第一个游戏') }}</span><span>{{ tr('交互预览') }}</span></div>
+          <div class="scene-sketch" :class="`scene-step-${step}`" aria-hidden="true"><span class="sketch-axis axis-x" /><span class="sketch-axis axis-y" /><div class="sketch-platform" /><div class="sketch-player"><span>Player</span></div><MousePointer2 class="sketch-cursor" :size="27" /><div v-if="step === 1" class="sketch-message">{{ tr('把 Player 向右移动一点') }} <Check :size="15" /></div><span v-if="step === 2" class="sketch-running"><Play :size="12" fill="currentColor" /> {{ tr('预览中') }}</span></div>
+          <div class="intro-step-copy" aria-live="polite"><strong>{{ tr(steps[step].title) }}</strong><p>{{ tr(steps[step].description) }}</p></div>
+          <div class="intro-steps" :aria-label="tr('创作流程')"><button v-for="(label, index) in ['添加对象', 'AI 修改', '运行预览']" :key="label" :aria-pressed="step === index" @click="step = index"><span>{{ index + 1 }}</span>{{ tr(label) }}<ArrowRight v-if="index < 2" :size="13" /></button></div>
         </div>
       </Transition>
     </div>
-    <button class="intro-scroll" @click="explore">往下看看，有什么好玩的 <ArrowDown :size="15" /></button>
+    <button class="intro-scroll" @click="explore">{{ tr('往下看看，有什么好玩的') }} <ArrowDown :size="15" /></button>
   </section>
 </template>
 

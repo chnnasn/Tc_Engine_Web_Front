@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { X } from '@lucide/vue'
 
@@ -22,7 +23,7 @@ function handleBackdrop(event: MouseEvent) {
     @cancel.prevent="emit('close')" @click="handleBackdrop">
     <div class="dialog-head">
       <h2 id="dialog-title">{{ title }}</h2>
-      <button class="icon-button" aria-label="关闭对话框" @click="emit('close')"><X :size="19" /></button>
+      <button class="icon-button" :aria-label="tr('关闭对话框')" @click="emit('close')"><X :size="19" /></button>
     </div>
     <slot />
   </dialog>

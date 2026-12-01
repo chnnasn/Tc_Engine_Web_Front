@@ -317,3 +317,9 @@
 
 /* Avoid recompositing a blurred page behind the running WebGL player. */
 .studio-app .dialog.player-dialog::backdrop { backdrop-filter: none; }
+
+@media (max-width: 480px) {
+  .studio-site .header-create { width: 34px; padding: 0; justify-content: center; }
+  .studio-site .header-create span { display: none; }
+  .studio-site .header-actions { gap: 6px; }
+}

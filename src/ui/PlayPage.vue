@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, TriangleAlert } from '@lucide/vue'
 import AppLink from './AppLink.vue'
@@ -41,28 +42,28 @@ onBeforeUnmount(() => controller.abort())
 </script>
 <template>
   <main id="main-content" class="page play-page">
-    <AppLink href="/play" class="back-link"><ArrowLeft :size="15" />返回玩家作品</AppLink>
-    <p v-if="loading" class="local-note" role="status">正在加载作品与游戏包…</p>
+    <AppLink href="/play" class="back-link"><ArrowLeft :size="15" />{{ tr('返回玩家作品') }}</AppLink>
+    <p v-if="loading" class="local-note" role="status">{{ tr('正在加载作品与游戏包…') }}</p>
     <div v-else-if="error" class="empty-arcade" role="alert">
       <TriangleAlert :size="36" />
-      <h2>无法打开这个作品</h2>
-      <p>{{ error }}</p>
-      <button class="button" @click="load">重试</button>
+      <h2>{{ tr('无法打开这个作品') }}</h2>
+      <p>{{ tr(error) }}</p>
+      <button class="button" @click="load">{{ tr('重试') }}</button>
     </div>
     <template v-else-if="game">
       <header class="play-heading">
         <div>
           <h1>{{ game.title }}</h1>
-          <p>{{ game.description || '创作者还没有写下介绍。' }}</p>
+          <p>{{ game.description || tr('创作者还没有写下介绍。') }}</p>
         </div>
       </header>
-      <p v-if="warning" class="local-note" role="alert"><TriangleAlert :size="15" /> {{ warning }}</p>
-      <p v-if="running" class="local-note" role="status">作品正在运行，Esc 无法退出；关闭页面即可结束。</p>
+      <p v-if="warning" class="local-note" role="alert"><TriangleAlert :size="15" /> {{ tr(warning) }}</p>
+      <p v-if="running" class="local-note" role="status">{{ tr('作品正在运行，Esc 无法退出；关闭页面即可结束。') }}</p>
       <div v-if="bytes" class="play-surface">
         <EngineSurface kind="player" :bytes="bytes" @ready="running = true" @error="error = $event; running = false" @exit="bytes = undefined; running = false; exited = true" />
       </div>
-      <div v-else-if="exited" class="local-note" role="status">游戏已退出。<button class="button" @click="load">重新开始</button></div>
-      <div v-else class="local-note">正在下载游戏包…</div>
+      <div v-else-if="exited" class="local-note" role="status">{{ tr('游戏已退出。') }}<button class="button" @click="load">{{ tr('重新开始') }}</button></div>
+      <div v-else class="local-note">{{ tr('正在下载游戏包…') }}</div>
     </template>
   </main>
 </template>

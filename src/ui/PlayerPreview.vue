@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Game } from './data'
 import AppModal from './AppModal.vue'
@@ -80,15 +81,15 @@ async function fullscreen() {
 onBeforeUnmount(stop)
 </script>
 <template>
-  <AppModal class="player-dialog" :title="`${game.title} · 播放器`" wide @close="emit('close')">
-    <p class="local-note">{{ game.controls ? '请使用桌面键盘与鼠标，点击游戏画面后操作。首次打开需要加载引擎，请稍候。' : '首次打开需要加载引擎，请稍候。点击游戏画面后即可操作。' }}</p>
-    <details v-if="game.controls?.length" class="player-controls"><summary>查看操作说明</summary><div><span v-for="control in game.controls" :key="control.key"><kbd>{{ control.key }}</kbd>{{ control.action }}</span></div></details>
-    <p v-if="loading" role="status">正在加载游戏资源…</p>
-    <p v-else-if="error" role="alert">{{ error }}<span v-if="hint" class="player-hint">{{ hint }}</span></p>
-    <p v-if="running" class="player-status" role="status">{{ game.title }} 已就绪</p>
+  <AppModal class="player-dialog" :title="tr('{name} · 播放器', game.title)" wide @close="emit('close')">
+    <p class="local-note">{{ game.controls ? tr('请使用桌面键盘与鼠标，点击游戏画面后操作。首次打开需要加载引擎，请稍候。') : tr('首次打开需要加载引擎，请稍候。点击游戏画面后即可操作。') }}</p>
+    <details v-if="game.controls?.length" class="player-controls"><summary>{{ tr('查看操作说明') }}</summary><div><span v-for="control in game.controls" :key="control.key"><kbd>{{ control.key }}</kbd>{{ control.action }}</span></div></details>
+    <p v-if="loading" role="status">{{ tr('正在加载游戏资源…') }}</p>
+    <p v-else-if="error" role="alert">{{ tr(error) }}<span v-if="hint" class="player-hint">{{ tr(hint) }}</span></p>
+    <p v-if="running" class="player-status" role="status">{{ game.title }} {{ tr('已就绪') }}</p>
     <div v-if="bytes" ref="stage" class="runtime-player"><EngineSurface :key="generation" kind="player" :bytes="bytes" @ready="running = true" @error="engineError" @exit="emit('close')" /></div>
-    <p v-if="fullscreenError" role="status">{{ fullscreenError }}</p>
-    <div class="dialog-actions"><button v-if="running" class="button" @click="fullscreen">全屏游玩</button><button v-if="bytes" class="button" @click="stop">停止</button><button v-else-if="!loading" class="button" @click="load">{{ error ? '重试' : '重新加载' }}</button><button class="button button-primary" @click="emit('close')">关闭播放器</button></div>
+    <p v-if="fullscreenError" role="status">{{ tr(fullscreenError) }}</p>
+    <div class="dialog-actions"><button v-if="running" class="button" @click="fullscreen">{{ tr('全屏游玩') }}</button><button v-if="bytes" class="button" @click="stop">{{ tr('停止') }}</button><button v-else-if="!loading" class="button" @click="load">{{ error ? tr('重试') : tr('重新加载') }}</button><button class="button button-primary" @click="emit('close')">{{ tr('关闭播放器') }}</button></div>
   </AppModal>
 </template>
 <style scoped>.runtime-player{height:55vh;min-height:320px;margin-top:16px}.player-hint{display:block;margin-top:6px;color:#7b848f;font-size:13px}.player-controls{margin:12px 0;font-size:12px;color:#756d63}.player-controls summary{cursor:pointer;width:fit-content}.player-controls>div{display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 0 0}.player-controls span{display:flex;align-items:center;gap:6px}.player-controls kbd{padding:3px 6px;border:1px solid #e2ddd5;border-radius:4px;font:11px ui-monospace,monospace}.player-status{margin-top:12px;font-size:12px;color:#65725c}</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import type { sceneDiff } from '../engine/semantic-diff'
 defineProps<{ diff: ReturnType<typeof sceneDiff> }>()
 const display = (value: unknown) => {
@@ -11,10 +12,10 @@ const display = (value: unknown) => {
 </script>
 <template>
   <div class="semantic-diff">
-    <p>{{ diff.total }} 项场景变化<span v-if="diff.truncated">（显示前 {{ diff.changes.length }} 项）</span></p>
-    <p v-if="diff.archiveChanged && !diff.total">场景归档发生变化，可能涉及脚本挂载或未展开的属性。</p>
-    <ul><li v-for="(change, index) in diff.changes" :key="index"><strong>{{ change.entity || '场景' }} · {{ change.component }} {{ change.property }}</strong><div><del>{{ display(change.before) }}</del> → <ins>{{ display(change.after) }}</ins></div></li></ul>
-    <small>包含期间发生的人工编辑；场景差异不覆盖所有脚本和资源内容。</small>
+    <p>{{ diff.total }} {{ tr('项场景变化') }}<span v-if="diff.truncated">{{ tr('（显示前') }} {{ diff.changes.length }} {{ tr('项）') }}</span></p>
+    <p v-if="diff.archiveChanged && !diff.total">{{ tr('场景归档发生变化，可能涉及脚本挂载或未展开的属性。') }}</p>
+    <ul><li v-for="(change, index) in diff.changes" :key="index"><strong>{{ change.entity || tr('场景') }} · {{ change.component }} {{ change.property }}</strong><div><del>{{ display(change.before) }}</del> → <ins>{{ display(change.after) }}</ins></div></li></ul>
+    <small>{{ tr('包含期间发生的人工编辑；场景差异不覆盖所有脚本和资源内容。') }}</small>
   </div>
 </template>
 <style scoped>

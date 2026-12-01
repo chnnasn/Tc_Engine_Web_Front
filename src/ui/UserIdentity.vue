@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import AppLink from './AppLink.vue'
 withDefaults(defineProps<{ id?: string; name: string; avatarUrl?: string | null; isAdmin?: boolean; showAvatar?: boolean; avatarOnly?: boolean }>(), { showAvatar: true, avatarOnly: false })
 </script>
 <template>
-  <component :is="id ? AppLink : 'span'" class="user-identity" :href="id ? `/users/${encodeURIComponent(id)}` : undefined" :aria-label="avatarOnly ? `${name}的个人主页` : undefined">
+  <component :is="id ? AppLink : 'span'" class="user-identity" :href="id ? `/users/${encodeURIComponent(id)}` : undefined" :aria-label="avatarOnly ? tr('{name}的个人主页', name) : undefined">
     <span v-if="showAvatar" class="identity-avatar"><img v-if="avatarUrl" :src="avatarUrl" alt="" loading="lazy" /><span v-else>{{ name.slice(0, 1).toUpperCase() }}</span></span>
-    <template v-if="!avatarOnly"><span class="identity-name">{{ name }}</span><span class="identity-role" :class="{ administrator: isAdmin }">{{ isAdmin ? '管理员' : '普通用户' }}</span></template>
+    <template v-if="!avatarOnly"><span class="identity-name">{{ name }}</span><span class="identity-role" :class="{ administrator: isAdmin }">{{ isAdmin ? tr('管理员') : tr('普通用户') }}</span></template>
   </component>
 </template>
 <style scoped>

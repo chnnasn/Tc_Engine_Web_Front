@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { ref } from 'vue'
 import { platformUnavailable, serviceUnavailableMessage } from '../engine/service-error.ts'
 import ChangeSummary from './ChangeSummary.vue'
@@ -21,17 +22,17 @@ async function load(reset = true) {
 </script>
 <template>
   <details class="task-evidence" @toggle="($event.target as HTMLDetailsElement).open && load()">
-    <summary>执行证据与变更</summary>
-    <p v-if="error" role="alert">{{ error }}</p><p v-if="busy">正在读取…</p>
-    <p v-if="!busy && !events.length">此任务没有已记录的工具调用。</p>
+    <summary>{{ tr('执行证据与变更') }}</summary>
+    <p v-if="error" role="alert">{{ tr(error) }}</p><p v-if="busy">{{ tr('正在读取…') }}</p>
+    <p v-if="!busy && !events.length">{{ tr('此任务没有已记录的工具调用。') }}</p>
     <article v-for="event in events" :key="event.id">
       <strong>{{ event.tool }} · {{ event.state }}</strong>
       <ChangeSummary v-if="event.result?.data?.diff" :diff="event.result.data.diff" />
       <ChangeSummary v-else-if="event.tool === 'scene_get_diff' && event.result?.data?.changes" :diff="event.result.data" />
-      <p v-if="event.tool === 'runtime_validate' && event.result?.ok">位置验收：{{ event.result.data.passed ? '通过' : '未通过' }} · {{ event.result.data.steps }} 步</p>
-      <details><summary>参数与结果</summary><pre>{{ JSON.stringify({ arguments: event.arguments, result: event.result }, null, 2) }}</pre></details>
+      <p v-if="event.tool === 'runtime_validate' && event.result?.ok">{{ tr('位置验收：') }}{{ event.result.data.passed ? tr('通过') : tr('未通过') }} · {{ event.result.data.steps }} {{ tr('步') }}</p>
+      <details><summary>{{ tr('参数与结果') }}</summary><pre>{{ JSON.stringify({ arguments: event.arguments, result: event.result }, null, 2) }}</pre></details>
     </article>
-    <button v-if="more" :disabled="busy" @click="load(false)">更多记录</button>
+    <button v-if="more" :disabled="busy" @click="load(false)">{{ tr('更多记录') }}</button>
   </details>
 </template>
 <style scoped>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpRight, ChevronDown, Menu, X } from '@lucide/vue'
 import AppLink from './AppLink.vue'
@@ -24,20 +25,20 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
 
 <template>
   <div ref="area" class="site-navigation" @keydown="escape" @focusout="(event) => { if (!area?.contains(event.relatedTarget as Node)) close() }">
-    <button ref="mobileTrigger" class="nav-mobile-toggle" :aria-expanded="mobile" aria-controls="site-navigation-links" :aria-label="mobile ? '收起导航' : '展开导航'" @click="mobile = !mobile"><X v-if="mobile" :size="21" /><Menu v-else :size="21" /></button>
-    <nav id="site-navigation-links" class="navigation-links" :class="{ 'mobile-open': mobile }" aria-label="主导航">
-      <AppLink href="/" :aria-current="path === '/' || path.startsWith('/games') ? 'page' : undefined" @click="close">发现游戏</AppLink>
-      <AppLink href="/play" :aria-current="path.startsWith('/play') ? 'page' : undefined" @click="close">玩家作品</AppLink>
+    <button ref="mobileTrigger" class="nav-mobile-toggle" :aria-expanded="mobile" aria-controls="site-navigation-links" :aria-label="mobile ? tr('收起导航') : tr('展开导航')" @click="mobile = !mobile"><X v-if="mobile" :size="21" /><Menu v-else :size="21" /></button>
+    <nav id="site-navigation-links" class="navigation-links" :class="{ 'mobile-open': mobile }" :aria-label="tr('主导航')">
+      <AppLink href="/" :aria-current="path === '/' || path.startsWith('/games') ? 'page' : undefined" @click="close">{{ tr('发现游戏') }}</AppLink>
+      <AppLink href="/play" :aria-current="path.startsWith('/play') ? 'page' : undefined" @click="close">{{ tr('玩家作品') }}</AppLink>
       <div class="nav-disclosure">
-        <button ref="trigger" class="nav-disclosure-trigger" :aria-expanded="expanded" aria-controls="create-navigation" @click="expanded = !expanded">创作 <ChevronDown :size="14" /></button>
+        <button ref="trigger" class="nav-disclosure-trigger" :aria-expanded="expanded" aria-controls="create-navigation" @click="expanded = !expanded">{{ tr('创作') }} <ChevronDown :size="14" /></button>
         <div v-if="expanded" id="create-navigation" class="nav-flyout">
-          <span class="nav-caption">把想法变成可以玩的东西</span>
-          <button @click="close(); emit('create')"><span><strong>开始一个新项目</strong><small>从基础场景或一张白纸开始</small></span><ArrowUpRight :size="18" /></button>
-          <AppLink href="/projects" @click="close"><span><strong>我的项目</strong><small>回到你的工作台，继续创作</small></span><ArrowUpRight :size="18" /></AppLink>
-          <p>在编辑器中打开 AI 助手，用文字描述场景修改。</p>
+          <span class="nav-caption">{{ tr('把想法变成可以玩的东西') }}</span>
+          <button @click="close(); emit('create')"><span><strong>{{ tr('开始一个新项目') }}</strong><small>{{ tr('从基础场景或一张白纸开始') }}</small></span><ArrowUpRight :size="18" /></button>
+          <AppLink href="/projects" @click="close"><span><strong>{{ tr('我的项目') }}</strong><small>{{ tr('回到你的工作台，继续创作') }}</small></span><ArrowUpRight :size="18" /></AppLink>
+          <p>{{ tr('在编辑器中打开 AI 助手，用文字描述场景修改。') }}</p>
         </div>
       </div>
-      <AppLink href="/community" :aria-current="path.startsWith('/community') ? 'page' : undefined" @click="close">社区</AppLink>
+      <AppLink href="/community" :aria-current="path.startsWith('/community') ? 'page' : undefined" @click="close">{{ tr('社区') }}</AppLink>
     </nav>
   </div>
 </template>

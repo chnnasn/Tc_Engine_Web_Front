@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import LanguageToggle from './LanguageToggle.vue'
+import { tr } from './locale'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue'
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, Cloud, FolderOpen, Gamepad2, Plus, Settings2, UserRound } from '@lucide/vue'
 import { isProjects, isStringArray, nowLabel, uid, type Game, type Project } from './data'
 import { listSamples } from './samples'
@@ -182,10 +184,13 @@ watch(toast, value => {
   if (value) toastTimer = window.setTimeout(() => { toast.value = '' }, 3200)
 })
 
-watch(path, async () => {
+watchEffect(() => {
   const title = editorProject.value?.name || previewProject.value?.name || game.value?.title ||
-    (path.value === '/admin' ? '管理后台' : path.value === '/projects' ? '我的项目' : path.value.startsWith('/community') ? '创作者社区' : path.value === '/profile' || profileId.value ? '个人主页' : path.value === '/play' || playId.value ? '玩家作品' : '发现游戏')
+    tr(path.value === '/admin' ? '管理后台' : path.value === '/projects' ? '我的项目' : path.value.startsWith('/community') ? '创作者社区' : path.value === '/profile' || profileId.value ? '个人主页' : path.value === '/play' || playId.value ? '玩家作品' : '发现游戏')
   document.title = `${title} · TomCat`
+})
+
+watch(path, async () => {
   await nextTick()
   const main = document.getElementById('main-content')
   main?.setAttribute('tabindex', '-1')
@@ -218,21 +223,22 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="studio-app" :class="{ 'studio-site': !isEditor }">
-  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <a class="skip-link" href="#main-content">{{ tr('跳到主要内容') }}</a>
   <header v-if="!isEditor" class="site-header">
     <div class="header-inner">
-      <AppLink href="/" class="brand" aria-label="TomCat 首页"><span class="brand-mark"><img src="/HubLogo.ico" alt="" /></span><span>tomcat<span class="brand-dot">.</span></span></AppLink>
+      <AppLink href="/" class="brand" :aria-label="tr('TomCat 首页')"><span class="brand-mark"><img src="/HubLogo.ico" alt="" /></span><span>tomcat<span class="brand-dot">.</span></span></AppLink>
       <SiteNavigation :path="path" @create="openCreate" />
       <div class="header-actions">
-        <button class="button button-primary header-create" @click="openCreate"><Plus :size="16" />新建项目</button>
+        <LanguageToggle />
+        <button class="button button-primary header-create" :aria-label="tr('新建项目')" @click="openCreate"><Plus :size="16" /><span>{{ tr('新建项目') }}</span></button>
         <div ref="accountArea" class="account-area">
-          <button ref="accountTrigger" class="account-trigger" aria-label="打开我的账户" aria-controls="account-popover" :aria-expanded="accountOpen" @click="toggleAccount"><span class="avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="17" /></span><ChevronDown :size="13" /></button>
-          <div v-if="accountOpen" id="account-popover" class="account-menu" aria-label="我的账户">
-            <div class="menu-identity"><span class="menu-avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="21" /></span><div><span class="menu-caption">{{ account ? (account.isAdmin ? '管理员' : '普通用户') : '欢迎来到 TomCat' }}</span><strong :title="account?.email">{{ account ? (account.displayName || account.email) : '开始你的创作之旅' }}</strong><span class="menu-status">{{ accountStatus }}</span></div></div>
-            <div class="menu-group"><button class="menu-row" :aria-label="account ? '管理云端账号' : '登录 / 注册'" @click="cloudAccountOpen = true; accountOpen = false"><Settings2 :size="18" /><span><strong>{{ account ? '管理云端账号' : '登录 / 注册' }}</strong><small>{{ account ? '邮箱、安全与登录设置' : '保存项目，同步你的创作' }}</small></span><ChevronRight :size="15" /></button></div>
-            <div class="menu-group"><AppLink class="menu-row" href="/projects"><FolderOpen :size="18" /><span><strong>项目工作台</strong><small>继续未完成的想法</small></span><ChevronRight :size="15" /></AppLink><AppLink class="menu-row" href="/profile"><Bookmark :size="18" /><span><strong>个人主页</strong><small>头像、昵称与我的收藏</small></span><ChevronRight :size="15" /></AppLink></div>
-            <div v-if="account?.isAdmin" class="menu-group"><AppLink class="menu-row" href="/admin"><Settings2 :size="18" /><span><strong>管理后台</strong><small>数据概览与社区维护</small></span><ChevronRight :size="15" /></AppLink></div>
-            <div class="menu-footer"><Cloud :size="13" /><span>{{ account ? '你的专属创作空间' : '登录后开启云端工作空间' }}</span><span class="menu-footer-mark">TC</span></div>
+          <button ref="accountTrigger" class="account-trigger" :aria-label="tr('打开我的账户')" aria-controls="account-popover" :aria-expanded="accountOpen" @click="toggleAccount"><span class="avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="17" /></span><ChevronDown :size="13" /></button>
+          <div v-if="accountOpen" id="account-popover" class="account-menu" :aria-label="tr('我的账户')">
+            <div class="menu-identity"><span class="menu-avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="21" /></span><div><span class="menu-caption">{{ account ? (account.isAdmin ? tr('管理员') : tr('普通用户')) : tr('欢迎来到 TomCat') }}</span><strong :title="account?.email">{{ account ? (account.displayName || account.email) : tr('开始你的创作之旅') }}</strong><span class="menu-status">{{ tr(accountStatus) }}</span></div></div>
+            <div class="menu-group"><button class="menu-row" :aria-label="account ? tr('管理云端账号') : tr('登录 / 注册')" @click="cloudAccountOpen = true; accountOpen = false"><Settings2 :size="18" /><span><strong>{{ account ? tr('管理云端账号') : tr('登录 / 注册') }}</strong><small>{{ account ? tr('邮箱、安全与登录设置') : tr('保存项目，同步你的创作') }}</small></span><ChevronRight :size="15" /></button></div>
+            <div class="menu-group"><AppLink class="menu-row" href="/projects"><FolderOpen :size="18" /><span><strong>{{ tr('项目工作台') }}</strong><small>{{ tr('继续未完成的想法') }}</small></span><ChevronRight :size="15" /></AppLink><AppLink class="menu-row" href="/profile"><Bookmark :size="18" /><span><strong>{{ tr('个人主页') }}</strong><small>{{ tr('头像、昵称与我的收藏') }}</small></span><ChevronRight :size="15" /></AppLink></div>
+            <div v-if="account?.isAdmin" class="menu-group"><AppLink class="menu-row" href="/admin"><Settings2 :size="18" /><span><strong>{{ tr('管理后台') }}</strong><small>{{ tr('数据概览与社区维护') }}</small></span><ChevronRight :size="15" /></AppLink></div>
+            <div class="menu-footer"><Cloud :size="13" /><span>{{ account ? tr('你的专属创作空间') : tr('登录后开启云端工作空间') }}</span><span class="menu-footer-mark">TC</span></div>
           </div>
         </div>
       </div>
@@ -240,13 +246,13 @@ onBeforeUnmount(() => {
   </header>
 
   <main v-if="blocked" id="main-content" class="page access-page">
-    <div class="access-art" aria-hidden="true"><span>THE CREATOR’S DESK</span><div class="paper-sheet paper-back"></div><div class="paper-sheet paper-front"><img src="/HubLogo.ico" alt="" /><p>让想法<br />有一个家。</p><small>TOMCAT · CREATIVE WORKSPACE</small></div></div>
+    <div class="access-art" aria-hidden="true"><span>THE CREATOR’S DESK</span><div class="paper-sheet paper-back"></div><div class="paper-sheet paper-front"><img src="/HubLogo.ico" alt="" /><p>{{ tr('让想法') }}<br />{{ tr('有一个家。') }}</p><small>TOMCAT · CREATIVE WORKSPACE</small></div></div>
     <div class="access-copy"><span class="eyebrow">YOUR SPACE TO CREATE</span>
-    <h1>{{ accountReady ? '登录后继续' : '正在验证登录状态…' }}</h1>
-    <p>编辑器、项目与收藏需要登录云端账号。游客可以游玩大厅作品、浏览论坛；发帖和评论需要登录。</p>
-    <p v-if="accountReady">{{ accountStatus }}</p>
-    <button v-if="accountReady" class="button button-primary" @click="openLogin">登录 / 注册</button>
-    <AppLink href="/" class="button">返回游戏大厅</AppLink>
+    <h1>{{ accountReady ? tr('登录后继续') : tr('正在验证登录状态…') }}</h1>
+    <p>{{ tr('编辑器、项目与收藏需要登录云端账号。游客可以游玩大厅作品、浏览论坛；发帖和评论需要登录。') }}</p>
+    <p v-if="accountReady">{{ tr(accountStatus) }}</p>
+    <button v-if="accountReady" class="button button-primary" @click="openLogin">{{ tr('登录 / 注册') }}</button>
+    <AppLink href="/" class="button">{{ tr('返回游戏大厅') }}</AppLink>
     </div>
   </main>
   <HomePage v-else-if="path === '/'" :saved="saved" :samples="samples" :samples-ready="samplesReady" @toggle-save="toggleSave" @create="openCreate" />
@@ -257,21 +263,21 @@ onBeforeUnmount(() => {
   <ProfilePage v-else-if="profileId" :key="profileId" :profile-id="profileId" :saved="saved" :samples="samples" @toggle-save="toggleSave" @notify="notify" />
   <PublishedPreviewPage v-else-if="previewProject" :key="previewProject.id" :project="previewProject" />
   <GameDetailPage v-else-if="game" :key="game.id" :game="game" :saved="saved.includes(game.id)" @toggle-save="toggleSave(game.id)" @notify="notify" />
-  <main v-else-if="path.startsWith('/games/') && !samplesReady" id="main-content" class="page"><p role="status">正在加载示例…</p></main>
+  <main v-else-if="path.startsWith('/games/') && !samplesReady" id="main-content" class="page"><p role="status">{{ tr('正在加载示例…') }}</p></main>
   <ArcadePage v-else-if="path === '/play'" />
   <PlayPage v-else-if="playId" :key="playId" :game-id="playId" @notify="notify" />
   <TopicDetailPage v-else-if="topicId" :key="topicId" :topic-id="topicId" @notify="notify" />
   <EditorPage v-else-if="editorProject" ref="editor" :key="`${accountScope}-${editorProject.id}`" :project="editorProject" @update-project="updateProject" @forked="openExperiment" @notify="notify" />
   <NotFoundPage v-else />
 
-  <footer v-if="!isEditor" class="site-footer"><div><AppLink href="/" class="footer-brand">tomcat.</AppLink><span>让好玩的想法发生。</span></div><span>登录创作 · 云端保存</span><span>© 2026 TomCat</span></footer>
-  <div v-if="storageError" class="storage-warning" role="alert">浏览器存储不可用，当前修改将在关闭页面后丢失。</div>
-  <div v-if="toast" class="toast" role="status"><Check :size="17" />{{ toast }}</div>
+  <footer v-if="!isEditor" class="site-footer"><div><AppLink href="/" class="footer-brand">tomcat.</AppLink><span>{{ tr('让好玩的想法发生。') }}</span></div><span>{{ tr('登录创作 · 云端保存') }}</span><span>© 2026 TomCat</span></footer>
+  <div v-if="storageError" class="storage-warning" role="alert">{{ tr('浏览器存储不可用，当前修改将在关闭页面后丢失。') }}</div>
+  <div v-if="toast" class="toast" role="status"><Check :size="17" />{{ tr(toast) }}</div>
 
   <CloudProjects v-if="cloudAccountOpen" @close="closeCloudAccount" />
-  <AppModal v-if="newProject" title="开始一个新项目" @close="newProject = false">
-    <p class="dialog-description">先给你的想法起个名字，剩下的慢慢来。</p>
-    <form @submit.prevent="createProject"><label class="field-label" for="project-name">项目名称</label><input id="project-name" v-model="projectName" class="text-input" autofocus required maxlength="32" placeholder="例如：森林里的小小冒险" /><span class="field-hint">可以随时修改，最多 32 个字。</span><fieldset class="template-field"><legend>从哪里开始</legend><div class="template-options"><label v-for="item in (['2D', '空白'] as const)" :key="item" class="template-option" :class="{ selected: template === item }"><input v-model="template" type="radio" name="template" :value="item" /><Gamepad2 :size="22" /><strong>{{ item === '2D' ? '2D 场景' : '空白项目' }}</strong><span>{{ item === '2D' ? '从基础场景开始创作' : '留一张白纸给你的想法' }}</span></label></div></fieldset><p class="local-note">新项目必须先创建云端关联，浏览器仅保留恢复用的缓存。</p><div class="dialog-actions"><button type="button" class="button" @click="newProject = false">再想想</button><button class="button button-primary" :disabled="creating || !projectName.trim()">创建项目<ArrowRight :size="16" /></button></div></form>
+  <AppModal v-if="newProject" :title="tr('开始一个新项目')" @close="newProject = false">
+    <p class="dialog-description">{{ tr('先给你的想法起个名字，剩下的慢慢来。') }}</p>
+    <form @submit.prevent="createProject"><label class="field-label" for="project-name">{{ tr('项目名称') }}</label><input id="project-name" v-model="projectName" class="text-input" autofocus required maxlength="32" :placeholder="tr('例如：森林里的小小冒险')" /><span class="field-hint">{{ tr('可以随时修改，最多 32 个字。') }}</span><fieldset class="template-field"><legend>{{ tr('从哪里开始') }}</legend><div class="template-options"><label v-for="item in (['2D', '空白'] as const)" :key="item" class="template-option" :class="{ selected: template === item }"><input v-model="template" type="radio" name="template" :value="item" /><Gamepad2 :size="22" /><strong>{{ item === '2D' ? tr('2D 场景') : tr('空白项目') }}</strong><span>{{ item === '2D' ? tr('从基础场景开始创作') : tr('留一张白纸给你的想法') }}</span></label></div></fieldset><p class="local-note">{{ tr('新项目必须先创建云端关联，浏览器仅保留恢复用的缓存。') }}</p><div class="dialog-actions"><button type="button" class="button" @click="newProject = false">{{ tr('再想想') }}</button><button class="button button-primary" :disabled="creating || !projectName.trim()">{{ tr('创建项目') }}<ArrowRight :size="16" /></button></div></form>
   </AppModal>
   </div>
 </template>

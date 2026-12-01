@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from '@lucide/vue'
 import type { Game } from './data'
@@ -46,22 +47,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="section" class="sample-carousel" aria-label="精选引擎示例" aria-roledescription="轮播" :data-game-id="featured.id"
+  <section ref="section" class="sample-carousel" :aria-label="tr('精选引擎示例')" aria-roledescription="轮播" :data-game-id="featured.id"
     @mouseenter="hovered = true" @mouseleave="hovered = false" @focusin="focused = true" @focusout="focusOut">
     <div class="feature">
       <div class="feature-copy">
-        <div class="feature-label"><span class="feature-badge">Tc 引擎示例 · 实际运行截图</span><span class="feature-number">{{ String(index + 1).padStart(2, '0') }} / {{ String(games.length).padStart(2, '0') }}</span></div>
-        <div class="sample-copy"><span class="feature-genre">{{ featured.category }} · 浏览器直接体验</span><h2>{{ featured.title.split(' · ')[0] }}<span class="sample-subtitle">{{ featured.title.split(' · ')[1] }}</span></h2><p>{{ blurbs[featured.id] || featured.subtitle }}</p></div>
-        <div class="feature-bottom"><AppLink class="button button-dark" :href="`/games/${featured.id}`" :aria-label="`体验 ${featured.title}`">立即体验<ArrowUpRight :size="17" /></AppLink><span>{{ featured.controls ? '桌面键盘 / 鼠标' : '自动物理演示' }}</span></div>
+        <div class="feature-label"><span class="feature-badge">{{ tr('Tc 引擎示例 · 实际运行截图') }}</span><span class="feature-number">{{ String(index + 1).padStart(2, '0') }} / {{ String(games.length).padStart(2, '0') }}</span></div>
+        <div class="sample-copy"><span class="feature-genre">{{ featured.category }} {{ tr('· 浏览器直接体验') }}</span><h2>{{ featured.title.split(' · ')[0] }}<span class="sample-subtitle">{{ featured.title.split(' · ')[1] }}</span></h2><p>{{ tr(blurbs[featured.id] || featured.subtitle) }}</p></div>
+        <div class="feature-bottom"><AppLink class="button button-dark" :href="`/games/${featured.id}`" :aria-label="tr('体验 {name}', featured.title)">{{ tr('立即体验') }}<ArrowUpRight :size="17" /></AppLink><span>{{ featured.controls ? tr('桌面键盘 / 鼠标') : tr('自动物理演示') }}</span></div>
       </div>
-      <AppLink :href="`/games/${featured.id}`" class="feature-art" :aria-label="`查看 ${featured.title} 实际画面`">
-        <ArtworkView :key="featured.id" :src="featured.image" :alt="`${featured.title}实际运行截图`" eager />
+      <AppLink :href="`/games/${featured.id}`" class="feature-art" :aria-label="tr('查看 {name} 实际画面', featured.title)">
+        <ArtworkView :key="featured.id" :src="featured.image" :alt="tr('{name}实际运行截图', featured.title)" eager />
         <span class="image-label"><span />{{ featured.subtitle }}</span>
       </AppLink>
     </div>
     <div class="carousel-controls">
-      <div class="carousel-choices" aria-label="切换精选示例"><button v-for="(game, n) in games" :key="game.id" :aria-pressed="index === n" :aria-label="`展示 ${game.title}`" @click="select(n)"><span class="choice-dot" />{{ game.title.split(' · ')[1] || game.title }}</button></div>
-      <div class="carousel-actions"><button class="icon-button" aria-label="上一个示例" @click="select(index - 1)"><ArrowLeft :size="17" /></button><button class="icon-button" aria-label="下一个示例" @click="select(index + 1)"><ArrowRight :size="17" /></button><button v-if="desktop && !reducedMotion" class="rotation-button" :aria-label="paused ? '开启自动轮播' : '暂停自动轮播'" :aria-pressed="paused" @click="paused = !paused"><Play v-if="paused" :size="14" /><Pause v-else :size="14" />{{ paused ? '继续轮播' : '自动轮播' }}</button></div>
+      <div class="carousel-choices" :aria-label="tr('切换精选示例')"><button v-for="(game, n) in games" :key="game.id" :aria-pressed="index === n" :aria-label="tr('展示 {name}', game.title)" @click="select(n)"><span class="choice-dot" />{{ game.title.split(' · ')[1] || game.title }}</button></div>
+      <div class="carousel-actions"><button class="icon-button" :aria-label="tr('上一个示例')" @click="select(index - 1)"><ArrowLeft :size="17" /></button><button class="icon-button" :aria-label="tr('下一个示例')" @click="select(index + 1)"><ArrowRight :size="17" /></button><button v-if="desktop && !reducedMotion" class="rotation-button" :aria-label="paused ? tr('开启自动轮播') : tr('暂停自动轮播')" :aria-pressed="paused" @click="paused = !paused"><Play v-if="paused" :size="14" /><Pause v-else :size="14" />{{ paused ? tr('继续轮播') : tr('自动轮播') }}</button></div>
     </div>
   </section>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowUpRight, Cloud, Download, FileJson, FolderOpen, Gamepad2, Grid2X2, List, MoreHorizontal, Plus, Upload } from '@lucide/vue'
 import { nowLabel, uid, type Project } from './data'
@@ -209,37 +210,37 @@ watch(() => props.projects.map(project => project.id).join(), () => { void refre
 <template>
   <main id="main-content" class="page workspace-page">
     <div class="page-topline">
-      <div class="page-intro"><span class="eyebrow">YOUR CREATIVE SPACE</span><h1>我的项目<span class="green-dot">.</span></h1><p>欢迎回到工作台。接着上次的灵感，继续创造。</p></div>
-      <div class="page-actions"><button class="button" @click="cloudOpen = true"><Cloud :size="16" />云端项目</button><button class="button" @click="fileInput?.click()"><Upload :size="16" />导入项目</button><button class="button button-primary" @click="emit('create')"><Plus :size="16" />新建项目</button></div>
+      <div class="page-intro"><span class="eyebrow">YOUR CREATIVE SPACE</span><h1>{{ tr('我的项目') }}<span class="green-dot">.</span></h1><p>{{ tr('欢迎回到工作台。接着上次的灵感，继续创造。') }}</p></div>
+      <div class="page-actions"><button class="button" @click="cloudOpen = true"><Cloud :size="16" />{{ tr('云端项目') }}</button><button class="button" @click="fileInput?.click()"><Upload :size="16" />{{ tr('导入项目') }}</button><button class="button button-primary" @click="emit('create')"><Plus :size="16" />{{ tr('新建项目') }}</button></div>
     </div>
-    <input ref="fileInput" class="sr-only" tabindex="-1" type="file" accept=".json,application/json" aria-label="导入 TomCat 项目 JSON" @change="selectImport" />
-    <section class="workspace-overview" aria-label="项目概览"><div><span><FolderOpen :size="16" />全部项目</span><strong>{{ projects.length.toString().padStart(2, '0') }}</strong><p>每一个想法都有自己的位置</p></div><div><span><FileJson :size="16" />创作中的草稿</span><strong>{{ projects.filter(p => p.status === 'draft').length.toString().padStart(2, '0') }}</strong><p>随时回来，继续上次的进度</p></div><button @click="emit('create')"><span class="overview-plus"><Plus :size="24" /></span><span>MAKE SOMETHING NEW<strong>下一个世界，由你开始</strong><small>创建场景，把灵感变成作品</small></span><ArrowUpRight :size="22" /></button></section>
-    <div class="workspace-note"><span class="note-icon"><Cloud :size="20" :stroke-width="1.5" /></span><div><strong>一个账号，连接你的创作</strong><p>项目保存在当前账号下，打开编辑器即可继续创作。</p></div><span class="small-tag">云端工作空间</span></div>
+    <input ref="fileInput" class="sr-only" tabindex="-1" type="file" accept=".json,application/json" :aria-label="tr('导入 TomCat 项目 JSON')" @change="selectImport" />
+    <section class="workspace-overview" :aria-label="tr('项目概览')"><div><span><FolderOpen :size="16" />{{ tr('全部项目') }}</span><strong>{{ projects.length.toString().padStart(2, '0') }}</strong><p>{{ tr('每一个想法都有自己的位置') }}</p></div><div><span><FileJson :size="16" />{{ tr('创作中的草稿') }}</span><strong>{{ projects.filter(p => p.status === 'draft').length.toString().padStart(2, '0') }}</strong><p>{{ tr('随时回来，继续上次的进度') }}</p></div><button @click="emit('create')"><span class="overview-plus"><Plus :size="24" /></span><span>MAKE SOMETHING NEW<strong>{{ tr('下一个世界，由你开始') }}</strong><small>{{ tr('创建场景，把灵感变成作品') }}</small></span><ArrowUpRight :size="22" /></button></section>
+    <div class="workspace-note"><span class="note-icon"><Cloud :size="20" :stroke-width="1.5" /></span><div><strong>{{ tr('一个账号，连接你的创作') }}</strong><p>{{ tr('项目保存在当前账号下，打开编辑器即可继续创作。') }}</p></div><span class="small-tag">{{ tr('云端工作空间') }}</span></div>
 
     <div class="filter-bar project-filter">
-      <div class="filter-tabs"><button v-for="item in filters" :key="item[0]" :class="{ active: filter === item[0] }" :aria-pressed="filter === item[0]" @click="filter = item[0]">{{ item[1] }}<span class="filter-count">{{ projects.filter(project => item[0] === 'all' || project.status === item[0]).length }}</span></button></div>
-      <div class="filter-tools"><SearchField v-model="query" placeholder="搜索我的项目" /><div class="view-toggle"><button aria-label="网格视图" :aria-pressed="view === 'grid'" :class="{ active: view === 'grid' }" @click="view = 'grid'"><Grid2X2 :size="16" /></button><button aria-label="列表视图" :aria-pressed="view === 'list'" :class="{ active: view === 'list' }" @click="view = 'list'"><List :size="17" /></button></div></div>
+      <div class="filter-tabs"><button v-for="item in filters" :key="item[0]" :class="{ active: filter === item[0] }" :aria-pressed="filter === item[0]" @click="filter = item[0]">{{ tr(item[1]) }}<span class="filter-count">{{ projects.filter(project => item[0] === 'all' || project.status === item[0]).length }}</span></button></div>
+      <div class="filter-tools"><SearchField v-model="query" :placeholder="tr('搜索我的项目')" /><div class="view-toggle"><button :aria-label="tr('网格视图')" :aria-pressed="view === 'grid'" :class="{ active: view === 'grid' }" @click="view = 'grid'"><Grid2X2 :size="16" /></button><button :aria-label="tr('列表视图')" :aria-pressed="view === 'list'" :class="{ active: view === 'list' }" @click="view = 'list'"><List :size="17" /></button></div></div>
     </div>
 
     <div v-if="visible.length" class="project-grid" :class="{ 'project-list': view === 'list' }">
       <article v-for="project in visible" :key="project.id" class="project-card">
-        <AppLink class="project-cover" :href="`/editor/${project.id}`" :aria-label="`编辑${project.name}`"><ArtworkView :src="project.image" :alt="`${project.name}项目封面`" /><span class="project-template">{{ project.template === '2D' ? '2D 场景' : '空白项目' }}</span></AppLink>
+        <AppLink class="project-cover" :href="`/editor/${project.id}`" :aria-label="tr('编辑{name}', project.name)"><ArtworkView :src="project.image" :alt="tr('{name}项目封面', project.name)" /><span class="project-template">{{ project.template === '2D' ? tr('2D 场景') : tr('空白项目') }}</span></AppLink>
         <div class="project-content">
-          <div class="project-card-heading"><AppLink :href="`/editor/${project.id}`"><h3>{{ project.name }}</h3></AppLink><details class="project-menu"><summary class="icon-button" :aria-label="`${project.name}更多操作`"><MoreHorizontal :size="19" /></summary><div class="menu-options"><button @click="beginRename(project)">重命名</button><button @click="duplicate(project)">创建副本</button><button @click="exportItem(project)">导出项目</button><button class="danger-text" @click="action = { type: 'delete', project }">删除项目</button></div></details></div>
-          <p class="project-description">{{ project.description || '一个新的好玩想法。' }}</p>
-          <div class="project-status-row"><span class="status-pill" :class="{ 'status-published': publication[project.id] === 'published' || project.status === 'published' }"><span />{{ publicationLabel(project) }}</span><span>{{ project.updated }}</span></div>
-          <div class="project-card-footer"><button class="text-link project-publish" :disabled="publishLoading" @click="openPublish(project)"><Upload :size="14" />发布</button><AppLink :href="`/editor/${project.id}`" class="text-link">打开编辑器<ArrowUpRight :size="15" /></AppLink></div>
+          <div class="project-card-heading"><AppLink :href="`/editor/${project.id}`"><h3>{{ project.name }}</h3></AppLink><details class="project-menu"><summary class="icon-button" :aria-label="tr('{name}更多操作', project.name)"><MoreHorizontal :size="19" /></summary><div class="menu-options"><button @click="beginRename(project)">{{ tr('重命名') }}</button><button @click="duplicate(project)">{{ tr('创建副本') }}</button><button @click="exportItem(project)">{{ tr('导出项目') }}</button><button class="danger-text" @click="action = { type: 'delete', project }">{{ tr('删除项目') }}</button></div></details></div>
+          <p class="project-description">{{ project.description || tr('一个新的好玩想法。') }}</p>
+          <div class="project-status-row"><span class="status-pill" :class="{ 'status-published': publication[project.id] === 'published' || project.status === 'published' }"><span />{{ tr(publicationLabel(project)) }}</span><span>{{ project.updated }}</span></div>
+          <div class="project-card-footer"><button class="text-link project-publish" :disabled="publishLoading" @click="openPublish(project)"><Upload :size="14" />{{ tr('发布') }}</button><AppLink :href="`/editor/${project.id}`" class="text-link">{{ tr('打开编辑器') }}<ArrowUpRight :size="15" /></AppLink></div>
         </div>
       </article>
     </div>
-    <EmptyState v-else :title="query ? '没有找到这个项目' : '这里还没有项目'" :text="query ? '试试其他名称，或清空搜索。' : '把脑海里的第一个画面，变成一个新项目。'"><button class="button button-primary" @click="emit('create')"><Plus :size="16" />新建项目</button></EmptyState>
-    <div class="workspace-help"><span><Gamepad2 :size="18" />还不知道从哪里开始？</span><TextLink href="/community">看看大家正在做什么</TextLink></div>
+    <EmptyState v-else :title="query ? tr('没有找到这个项目') : tr('这里还没有项目')" :text="query ? tr('试试其他名称，或清空搜索。') : tr('把脑海里的第一个画面，变成一个新项目。')"><button class="button button-primary" @click="emit('create')"><Plus :size="16" />{{ tr('新建项目') }}</button></EmptyState>
+    <div class="workspace-help"><span><Gamepad2 :size="18" />{{ tr('还不知道从哪里开始？') }}</span><TextLink href="/community">{{ tr('看看大家正在做什么') }}</TextLink></div>
 
     <CloudProjects v-if="cloudOpen" allow-restore @close="cloudOpen = false" @restored="restoreCloud" />
     <PublishDialog v-if="publishing" :project-id="publishing.projectId" :project-name="publishing.project.name" :project-description="publishing.project.description" :dirty="publishing.dirty" @close="closePublish" @notify="emit('notify', $event)" />
-    <AppModal v-if="action" :title="action.type === 'rename' ? '编辑项目信息' : '删除这个项目？'" @close="action = null">
-      <form v-if="action.type === 'rename'" @submit.prevent="renameProject"><label class="field-label" for="rename-project">项目名称</label><input id="rename-project" v-model="name" class="text-input" autofocus required maxlength="32" /><label class="field-label" for="project-description">项目描述</label><textarea id="project-description" v-model="description" class="text-input compose-textarea" rows="4" maxlength="1000" placeholder="介绍项目的玩法、目标与当前进展。" /><div class="dialog-actions"><button type="button" class="button" @click="action = null">取消</button><button class="button button-primary" :disabled="!name.trim()">保存信息</button></div></form>
-      <template v-else><p class="dialog-description delete-description">“{{ action.project.name }}”将从云端及此浏览器移除。删除后无法恢复，建议先导出项目备份。</p><div class="dialog-actions"><button class="button" @click="exportItem(action.project)"><Download :size="15" />先导出</button><button class="button" @click="action = null">取消</button><button class="button button-danger" @click="deleteProject">删除项目</button></div></template>
+    <AppModal v-if="action" :title="action.type === 'rename' ? tr('编辑项目信息') : tr('删除这个项目？')" @close="action = null">
+      <form v-if="action.type === 'rename'" @submit.prevent="renameProject"><label class="field-label" for="rename-project">{{ tr('项目名称') }}</label><input id="rename-project" v-model="name" class="text-input" autofocus required maxlength="32" /><label class="field-label" for="project-description">{{ tr('项目描述') }}</label><textarea id="project-description" v-model="description" class="text-input compose-textarea" rows="4" maxlength="1000" :placeholder="tr('介绍项目的玩法、目标与当前进展。')" /><div class="dialog-actions"><button type="button" class="button" @click="action = null">{{ tr('取消') }}</button><button class="button button-primary" :disabled="!name.trim()">{{ tr('保存信息') }}</button></div></form>
+      <template v-else><p class="dialog-description delete-description">“{{ action.project.name }}{{ tr('”将从云端及此浏览器移除。删除后无法恢复，建议先导出项目备份。') }}</p><div class="dialog-actions"><button class="button" @click="exportItem(action.project)"><Download :size="15" />{{ tr('先导出') }}</button><button class="button" @click="action = null">{{ tr('取消') }}</button><button class="button button-danger" @click="deleteProject">{{ tr('删除项目') }}</button></div></template>
     </AppModal>
   </main>
 </template>

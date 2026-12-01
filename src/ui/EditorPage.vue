@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LanguageToggle from './LanguageToggle.vue'
+import { tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import './editor-theme.css'
 import EngineSurface from './EngineSurface.vue'
@@ -414,26 +416,27 @@ defineExpose({ prepareLeave })
 <template>
   <main id="main-content" class="native-editor">
     <header class="native-toolbar">
-      <button class="button" :disabled="leaving" @click="navigate('/projects')">返回项目</button>
-      <div class="editor-project-info"><strong class="editor-project-name" :title="project.name">{{ project.name }}</strong><span class="editor-save-status" role="status" :title="saveStatus">{{ saveStatus }}</span></div>
-      <button class="button" :disabled="!editing || busy" @click="fileInput?.click()">导入图片</button>
-      <button ref="scriptTrigger" class="button" :class="{ 'agent-active': scriptOpen }" :disabled="!status" :aria-expanded="scriptOpen" aria-controls="editor-script-panel" @click="toggleScript">C# 脚本</button>
-      <button ref="agentTrigger" class="button" :class="{ 'agent-active': agentOpen }" :disabled="!status" :aria-expanded="agentOpen" aria-controls="editor-agent-panel" @click="toggleAgent">AI 助手</button>
-      <button class="button" :disabled="!status" :aria-expanded="workspaceOpen" @click="workspaceOpen = !workspaceOpen; agentOpen = false; scriptOpen = false">项目工具</button>
-      <button class="button button-primary editor-save-button" :disabled="!status || toolbarSaving" @click="requestSave()">保存到云端</button>
+        <LanguageToggle />
+      <button class="button" :disabled="leaving" @click="navigate('/projects')">{{ tr('返回项目') }}</button>
+      <div class="editor-project-info"><strong class="editor-project-name" :title="project.name">{{ project.name }}</strong><span class="editor-save-status" role="status" :title="saveStatus">{{ tr(saveStatus) }}</span></div>
+      <button class="button" :disabled="!editing || busy" @click="fileInput?.click()">{{ tr('导入图片') }}</button>
+      <button ref="scriptTrigger" class="button" :class="{ 'agent-active': scriptOpen }" :disabled="!status" :aria-expanded="scriptOpen" aria-controls="editor-script-panel" @click="toggleScript">{{ tr('C# 脚本') }}</button>
+      <button ref="agentTrigger" class="button" :class="{ 'agent-active': agentOpen }" :disabled="!status" :aria-expanded="agentOpen" aria-controls="editor-agent-panel" @click="toggleAgent">{{ tr('AI 助手') }}</button>
+      <button class="button" :disabled="!status" :aria-expanded="workspaceOpen" @click="workspaceOpen = !workspaceOpen; agentOpen = false; scriptOpen = false">{{ tr('项目工具') }}</button>
+      <button class="button button-primary editor-save-button" :disabled="!status || toolbarSaving" @click="requestSave()">{{ tr('保存到云端') }}</button>
       <input ref="fileInput" hidden type="file" accept=".png,.jpg,.jpeg,.tga" @change="importImage" />
     </header>
 
-    <div v-if="failure" class="native-notice" role="alert">{{ failure }}</div>
+    <div v-if="failure" class="native-notice" role="alert">{{ tr(failure) }}</div>
     <div class="editor-workspace">
     <EngineSurface v-if="initialized && !failure" :key="surfaceKey" ref="surface" kind="editor" :name="project.name" :template="project.template" :document="stored" :cloud-project-id="binding?.projectId" @ready="ready" @state="updateStatus" @actions="actions" @error="failure = $event" />
-    <div v-else-if="!failure" class="native-notice">正在读取项目…</div>
+    <div v-else-if="!failure" class="native-notice">{{ tr('正在读取项目…') }}</div>
     <ScriptPanel ref="scriptPanel" v-if="scriptVisited && status && !failure" v-show="scriptOpen" class="editor-floating editor-floating-scripts" :visible="scriptOpen" :call="scriptCall" @collapse="collapseScript" @draft-change="scriptDraftDirty = $event" @notify="emit('notify', $event)" @dirty="markDirty" @restart="restartSession" />
     <AgentPanel v-if="status && !failure" v-show="agentOpen" class="editor-floating" :visible="agentOpen" :project-id="binding?.projectId" :call="agentCall" :checkpoint="checkpoint" @state="agentState" @collapse="collapseAgent" @busy-change="agentRunning = $event" />
     <WorkspacePanel v-if="workspaceOpen && baseline && binding && !failure" class="editor-floating" :project-id="binding.projectId" :call="agentCall" :baseline="baseline" :baseline-document="baselineDocument" :disabled="busy || agentRunning" @close="workspaceOpen = false" @fork="forkExperiment" />
-    <div v-if="leaving" class="editor-leaving" role="status">正在保存，完成后返回…</div>
+    <div v-if="leaving" class="editor-leaving" role="status">{{ tr('正在保存，完成后返回…') }}</div>
     </div>
-    <footer>{{ binding ? '已关联云端' : '正在验证云端关联' }} · {{ status?.mode === 'play' ? '运行中' : status?.mode === 'pause' ? '已暂停' : '编辑模式' }} · {{ snapshot?.schemas.length || 0 }} 种组件类型 <span v-if="selected"> · {{ selected.name }}</span><span>预览不会公开发布；停止预览后继续编辑</span></footer>
+    <footer>{{ binding ? tr('已关联云端') : tr('正在验证云端关联') }} · {{ status?.mode === 'play' ? tr('运行中') : status?.mode === 'pause' ? tr('已暂停') : tr('编辑模式') }} · {{ snapshot?.schemas.length || 0 }} {{ tr('种组件类型') }} <span v-if="selected"> · {{ selected.name }}</span><span>{{ tr('预览不会公开发布；停止预览后继续编辑') }}</span></footer>
   </main>
 </template>
 <style scoped>

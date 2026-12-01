@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { onMounted, ref } from 'vue'
 import type { EngineCall } from '../engine/automation'
 import type { Snapshot } from '../engine/protocol'
@@ -48,28 +49,28 @@ async function saveNote() {
 onMounted(() => void perform(refresh))
 </script>
 <template>
-  <aside class="workspace-panel" aria-label="项目工具">
-    <header><strong>项目工具</strong><button @click="emit('close')">关闭</button></header>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="parent">试验副本 · 基线 {{ parent.baseRevisionId.slice(0, 8) }}。修改只保存到此副本。</p>
-    <button :disabled="busy || disabled" @click="emit('fork')">创建试验副本</button>
-    <p class="hint">复制完整场景、脚本与资源，保存为独立云端项目；打开后使用新的引擎会话。</p>
-    <details open><summary>本次打开后的变化</summary><button :disabled="busy || disabled" @click="perform(refresh)">刷新差异与笔记</button><ChangeSummary v-if="diff" :diff="diff" /><ul><li v-for="file in files" :key="file.path">{{ file.change }} · {{ file.path }}</li></ul></details>
-    <details><summary>固定步数位置验收</summary>
-      <label>目标实体<select v-model="selected"><option v-for="entity in entities" :key="entity.id" :value="entity.id">{{ entity.name }} · {{ entity.id }}</option></select></label>
-      <label>模拟步数（3–600）<input v-model.number="steps" type="number" min="3" max="600" /></label>
-      <label>最终世界 Y 最小值<input v-model.number="minimum" type="number" step="any" /></label><label>最终世界 Y 最大值<input v-model.number="maximum" type="number" step="any" /></label>
-      <label>最后三次采样的最大变化<input v-model.number="tolerance" type="number" min="0" step="any" /></label>
-      <button :disabled="busy || disabled || !selected" @click="perform(validate)">运行位置验收</button>
-      <p class="hint">从编辑模式开始，结束后自动停止。只检查采样位置，不判断脚本无异常、连续碰撞或游戏体验。</p>
-      <p v-if="report" role="status">位置验收{{ report.passed ? '通过' : '未通过' }} · {{ report.steps }} 步</p><details v-if="report"><summary>检查与轨迹</summary><pre>{{ JSON.stringify(report, null, 2) }}</pre></details>
+  <aside class="workspace-panel" :aria-label="tr('项目工具')">
+    <header><strong>{{ tr('项目工具') }}</strong><button @click="emit('close')">{{ tr('关闭') }}</button></header>
+    <p v-if="error" role="alert">{{ tr(error) }}</p>
+    <p v-if="parent">{{ tr('试验副本 · 基线') }} {{ parent.baseRevisionId.slice(0, 8) }}{{ tr('。修改只保存到此副本。') }}</p>
+    <button :disabled="busy || disabled" @click="emit('fork')">{{ tr('创建试验副本') }}</button>
+    <p class="hint">{{ tr('复制完整场景、脚本与资源，保存为独立云端项目；打开后使用新的引擎会话。') }}</p>
+    <details open><summary>{{ tr('本次打开后的变化') }}</summary><button :disabled="busy || disabled" @click="perform(refresh)">{{ tr('刷新差异与笔记') }}</button><ChangeSummary v-if="diff" :diff="diff" /><ul><li v-for="file in files" :key="file.path">{{ file.change }} · {{ file.path }}</li></ul></details>
+    <details><summary>{{ tr('固定步数位置验收') }}</summary>
+      <label>{{ tr('目标实体') }}<select v-model="selected"><option v-for="entity in entities" :key="entity.id" :value="entity.id">{{ entity.name }} · {{ entity.id }}</option></select></label>
+      <label>{{ tr('模拟步数（3–600）') }}<input v-model.number="steps" type="number" min="3" max="600" /></label>
+      <label>{{ tr('最终世界 Y 最小值') }}<input v-model.number="minimum" type="number" step="any" /></label><label>{{ tr('最终世界 Y 最大值') }}<input v-model.number="maximum" type="number" step="any" /></label>
+      <label>{{ tr('最后三次采样的最大变化') }}<input v-model.number="tolerance" type="number" min="0" step="any" /></label>
+      <button :disabled="busy || disabled || !selected" @click="perform(validate)">{{ tr('运行位置验收') }}</button>
+      <p class="hint">{{ tr('从编辑模式开始，结束后自动停止。只检查采样位置，不判断脚本无异常、连续碰撞或游戏体验。') }}</p>
+      <p v-if="report" role="status">{{ tr('位置验收') }}{{ report.passed ? tr('通过') : tr('未通过') }} · {{ report.steps }} {{ tr('步') }}</p><details v-if="report"><summary>{{ tr('检查与轨迹') }}</summary><pre>{{ JSON.stringify(report, null, 2) }}</pre></details>
     </details>
-    <details><summary>项目知识（{{ notes.length }}）</summary>
-      <p class="hint">笔记是项目观察或约定，AI 会按需读取；来源记录不代表内容已验证。</p>
-      <ul><li v-for="note in notes" :key="note.key"><button :disabled="busy" @click="edit(note)">{{ note.key }} · v{{ note.version }}</button><p>{{ note.content }}</p><small>{{ note.sourceRunId ? `来自任务 ${note.sourceRunId}` : '人工记录' }}</small></li></ul>
-      <button :disabled="busy" @click="edit()">新建笔记</button>
-      <label>标识（字母、数字、下划线或短横线）<input v-model="key" :disabled="version > 0" maxlength="64" /></label><label>内容<textarea v-model="content" maxlength="4000" rows="5" /></label>
-      <button :disabled="busy || disabled || !key || !content.trim()" @click="perform(saveNote)">保存笔记</button>
+    <details><summary>{{ tr('项目知识（') }}{{ notes.length }}）</summary>
+      <p class="hint">{{ tr('笔记是项目观察或约定，AI 会按需读取；来源记录不代表内容已验证。') }}</p>
+      <ul><li v-for="note in notes" :key="note.key"><button :disabled="busy" @click="edit(note)">{{ note.key }} · v{{ note.version }}</button><p>{{ note.content }}</p><small>{{ note.sourceRunId ? tr('来自任务 {name}', note.sourceRunId) : tr('人工记录') }}</small></li></ul>
+      <button :disabled="busy" @click="edit()">{{ tr('新建笔记') }}</button>
+      <label>{{ tr('标识（字母、数字、下划线或短横线）') }}<input v-model="key" :disabled="version > 0" maxlength="64" /></label><label>{{ tr('内容') }}<textarea v-model="content" maxlength="4000" rows="5" /></label>
+      <button :disabled="busy || disabled || !key || !content.trim()" @click="perform(saveNote)">{{ tr('保存笔记') }}</button>
     </details>
   </aside>
 </template>

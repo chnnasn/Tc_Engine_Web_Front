@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './locale'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowUp, Check, ChevronDown, MessageSquare, PanelRightClose, Plus, Square } from '@lucide/vue'
 import { executeTool, type AutomationCommand, type EngineCall } from '../engine/automation'
@@ -244,44 +245,44 @@ watch([answer, error, () => events.value.length], async () => {
 onBeforeUnmount(() => { disposed = true; projectGeneration++; clearTimeout(historyTimer); void close() })
 </script>
 <template>
-  <section id="editor-agent-panel" class="agent-panel" aria-label="AI 游戏助手">
-    <header class="agent-heading"><div><MessageSquare :size="17" /><strong>AI 助手</strong><span>当前场景</span></div><button type="button" class="agent-icon" aria-label="收起 AI 助手" title="收起面板，任务继续执行" @click="emit('collapse')"><PanelRightClose :size="18" /></button></header>
+  <section id="editor-agent-panel" class="agent-panel" :aria-label="tr('AI 游戏助手')">
+    <header class="agent-heading"><div><MessageSquare :size="17" /><strong>{{ tr('AI 助手') }}</strong><span>{{ tr('当前场景') }}</span></div><button type="button" class="agent-icon" :aria-label="tr('收起 AI 助手')" :title="tr('收起面板，任务继续执行')" @click="emit('collapse')"><PanelRightClose :size="18" /></button></header>
     <div class="agent-session-bar">
-      <label class="sr-only" for="agent-session">当前项目的对话</label>
-      <select id="agent-session" :value="conversationId" :disabled="running || historyLoading" @change="chooseConversation(($event.target as HTMLSelectElement).value)"><option v-if="!conversations.length" value="">新对话</option><option v-for="item in conversations" :key="item.sessionId" :value="item.sessionId">{{ item.title }}</option></select>
-      <button class="agent-icon" :disabled="busy || !projectId" title="新建对话" aria-label="新建对话" @click="newConversation"><Plus :size="17" /></button>
+      <label class="sr-only" for="agent-session">{{ tr('当前项目的对话') }}</label>
+      <select id="agent-session" :value="conversationId" :disabled="running || historyLoading" @change="chooseConversation(($event.target as HTMLSelectElement).value)"><option v-if="!conversations.length" value="">{{ tr('新对话') }}</option><option v-for="item in conversations" :key="item.sessionId" :value="item.sessionId">{{ item.title }}</option></select>
+      <button class="agent-icon" :disabled="busy || !projectId" :title="tr('新建对话')" :aria-label="tr('新建对话')" @click="newConversation"><Plus :size="17" /></button>
     </div>
-    <p v-if="historyError" class="agent-error" role="alert">{{ historyError }} <button @click="loadConversations().then(() => loadTurns())">重试</button></p>
+    <p v-if="historyError" class="agent-error" role="alert">{{ tr(historyError) }} <button @click="loadConversations().then(() => loadTurns())">{{ tr('重试') }}</button></p>
     <div ref="outputArea" class="agent-conversation">
-      <button v-if="hasMore" class="agent-older" :disabled="historyLoading" @click="loadTurns(true)">查看更早的消息</button>
-      <p v-if="historyLoading && !turns.length && !submittedPrompt" class="agent-history-status" role="status">正在加载对话…</p>
+      <button v-if="hasMore" class="agent-older" :disabled="historyLoading" @click="loadTurns(true)">{{ tr('查看更早的消息') }}</button>
+      <p v-if="historyLoading && !turns.length && !submittedPrompt" class="agent-history-status" role="status">{{ tr('正在加载对话…') }}</p>
       <article v-for="turn in previousTurns" :key="turn.runId" class="agent-history-turn">
         <p class="agent-user-message">{{ turn.prompt }}</p>
         <TaskEvidence v-if="projectId" :key="projectId + turn.runId" :project-id="projectId" :run-id="turn.runId" />
-        <div class="agent-response"><div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun</div><p v-if="turn.output" class="answer">{{ turn.output }}</p><p v-if="turn.state === 'running'" class="agent-history-status">任务仍在执行，正在同步结果…</p><p v-if="turn.error" class="agent-error">{{ turn.error }}</p></div>
+        <div class="agent-response"><div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun</div><p v-if="turn.output" class="answer">{{ turn.output }}</p><p v-if="turn.state === 'running'" class="agent-history-status">{{ tr('任务仍在执行，正在同步结果…') }}</p><p v-if="turn.error" class="agent-error">{{ turn.error }}</p></div>
       </article>
-      <div v-if="!submittedPrompt && !turns.length && !historyLoading" class="agent-welcome"><span class="agent-emblem" aria-hidden="true">✳</span><h2>一起把想法<br />做出来。</h2><p>从一个小改动开始。<br />描述你的想法，修改会直接出现在场景中。</p><div class="agent-suggestions"><button v-for="item in suggestions" :key="item.title" :disabled="!projectId || busy" @click="useSuggestion(item.prompt)">{{ item.title }} <ArrowUp :size="14" /></button></div></div>
+      <div v-if="!submittedPrompt && !turns.length && !historyLoading" class="agent-welcome"><span class="agent-emblem" aria-hidden="true">✳</span><h2>{{ tr('一起把想法') }}<br />{{ tr('做出来。') }}</h2><p>{{ tr('从一个小改动开始。') }}<br />{{ tr('描述你的想法，修改会直接出现在场景中。') }}</p><div class="agent-suggestions"><button v-for="item in suggestions" :key="item.title" :disabled="!projectId || busy" @click="useSuggestion(tr(item.prompt))">{{ tr(item.title) }} <ArrowUp :size="14" /></button></div></div>
       <template v-if="submittedPrompt">
         <p class="agent-user-message">{{ submittedPrompt }}</p>
         <div class="agent-response">
           <div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun <span v-if="running" class="agent-working" /></div>
-          <div v-if="events.length" class="agent-progress"><button :aria-expanded="detailsOpen" aria-controls="agent-event-list" @click="detailsOpen = !detailsOpen"><span>{{ running ? events[events.length - 1] : error ? '查看执行记录' : '执行完成' }}</span><ChevronDown :size="14" /></button><ol v-show="detailsOpen" id="agent-event-list"><li v-for="(event, index) in events" :key="index">{{ event }}</li></ol></div>
-          <p class="sr-only" role="status">{{ running ? 'AI 正在执行任务' : answer ? 'AI 已完成任务' : '' }}</p>
+          <div v-if="events.length" class="agent-progress"><button :aria-expanded="detailsOpen" aria-controls="agent-event-list" @click="detailsOpen = !detailsOpen"><span>{{ running ? events[events.length - 1] : error ? tr('查看执行记录') : tr('执行完成') }}</span><ChevronDown :size="14" /></button><ol v-show="detailsOpen" id="agent-event-list"><li v-for="(event, index) in events" :key="index">{{ event }}</li></ol></div>
+          <p class="sr-only" role="status">{{ running ? tr('AI 正在执行任务') : answer ? tr('AI 已完成任务') : '' }}</p>
           <div class="agent-output" aria-live="polite"><p v-if="answer" class="answer">{{ answer }}</p></div>
           <TaskEvidence v-if="projectId && currentRunId && !running" :key="projectId + currentRunId" :project-id="projectId" :run-id="currentRunId" />
-          <div v-if="checkpoints.length" class="agent-checkpoints"><p v-for="item in checkpoints" :key="item.phase" :title="item.revisionId"><Check :size="13" />{{ item.phase === 'start' ? '开始' : '结束' }}检查点：已落库</p></div>
-          <p v-if="error" class="agent-error" role="alert">{{ error }}</p>
+          <div v-if="checkpoints.length" class="agent-checkpoints"><p v-for="item in checkpoints" :key="item.phase" :title="item.revisionId"><Check :size="13" />{{ item.phase === 'start' ? tr('开始') : tr('结束') }}{{ tr('检查点：已落库') }}</p></div>
+          <p v-if="error" class="agent-error" role="alert">{{ tr(error) }}</p>
         </div>
       </template>
     </div>
     <div class="agent-compose-area">
-      <p v-if="!projectId" class="agent-connection">正在关联云端项目，完成后即可使用 AI 助手。</p>
+      <p v-if="!projectId" class="agent-connection">{{ tr('正在关联云端项目，完成后即可使用 AI 助手。') }}</p>
       <form class="agent-composer" @submit.prevent="send">
-        <label class="sr-only" for="agent-prompt">描述你想修改的场景</label>
-        <textarea id="agent-prompt" ref="promptInput" v-model="prompt" maxlength="8000" rows="3" :disabled="busy || !projectId || !!historyError" placeholder="想对这个场景做些什么？" @keydown="promptKeydown" />
-        <div class="agent-compose-footer"><span>{{ running ? '可收起面板，继续查看场景' : 'Ctrl / ⌘ + Enter 执行' }}</span><button v-if="running" type="button" class="agent-submit" aria-label="停止" title="停止任务，保留已执行的修改" @click="cancel"><Square :size="14" fill="currentColor" /></button><button v-else class="agent-submit" :disabled="busy || !!historyError || !projectId || !prompt.trim()" aria-label="执行" title="执行"><ArrowUp :size="19" /></button></div>
+        <label class="sr-only" for="agent-prompt">{{ tr('描述你想修改的场景') }}</label>
+        <textarea id="agent-prompt" ref="promptInput" v-model="prompt" maxlength="8000" rows="3" :disabled="busy || !projectId || !!historyError" :placeholder="tr('想对这个场景做些什么？')" @keydown="promptKeydown" />
+        <div class="agent-compose-footer"><span>{{ running ? tr('可收起面板，继续查看场景') : tr('Ctrl / ⌘ + Enter 执行') }}</span><button v-if="running" type="button" class="agent-submit" :aria-label="tr('停止')" :title="tr('停止任务，保留已执行的修改')" @click="cancel"><Square :size="14" fill="currentColor" /></button><button v-else class="agent-submit" :disabled="busy || !!historyError || !projectId || !prompt.trim()" :aria-label="tr('执行')" :title="tr('执行')"><ArrowUp :size="19" /></button></div>
       </form>
-      <p class="agent-disclaimer">对话保存在当前项目中，AI 会参考本会话的近期记录。修改以实时场景为准，前后自动保存检查点。</p>
+      <p class="agent-disclaimer">{{ tr('对话保存在当前项目中，AI 会参考本会话的近期记录。修改以实时场景为准，前后自动保存检查点。') }}</p>
     </div>
   </section>
 </template>
