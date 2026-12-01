@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowUp, Check, ChevronDown, MessageSquare, PanelRightClose, Plus, Square } from '@lucide/vue'
 import { executeTool, type AutomationCommand, type EngineCall } from '../engine/automation'
@@ -252,26 +252,26 @@ onBeforeUnmount(() => { disposed = true; projectGeneration++; clearTimeout(histo
       <select id="agent-session" :value="conversationId" :disabled="running || historyLoading" @change="chooseConversation(($event.target as HTMLSelectElement).value)"><option v-if="!conversations.length" value="">{{ tr('新对话') }}</option><option v-for="item in conversations" :key="item.sessionId" :value="item.sessionId">{{ item.title }}</option></select>
       <button class="agent-icon" :disabled="busy || !projectId" :title="tr('新建对话')" :aria-label="tr('新建对话')" @click="newConversation"><Plus :size="17" /></button>
     </div>
-    <p v-if="historyError" class="agent-error" role="alert">{{ tr(historyError) }} <button @click="loadConversations().then(() => loadTurns())">{{ tr('重试') }}</button></p>
+    <p v-if="historyError" class="agent-error" role="alert">{{ statusText(historyError) }} <button @click="loadConversations().then(() => loadTurns())">{{ tr('重试') }}</button></p>
     <div ref="outputArea" class="agent-conversation">
       <button v-if="hasMore" class="agent-older" :disabled="historyLoading" @click="loadTurns(true)">{{ tr('查看更早的消息') }}</button>
       <p v-if="historyLoading && !turns.length && !submittedPrompt" class="agent-history-status" role="status">{{ tr('正在加载对话…') }}</p>
       <article v-for="turn in previousTurns" :key="turn.runId" class="agent-history-turn">
         <p class="agent-user-message">{{ turn.prompt }}</p>
         <TaskEvidence v-if="projectId" :key="projectId + turn.runId" :project-id="projectId" :run-id="turn.runId" />
-        <div class="agent-response"><div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun</div><p v-if="turn.output" class="answer">{{ turn.output }}</p><p v-if="turn.state === 'running'" class="agent-history-status">{{ tr('任务仍在执行，正在同步结果…') }}</p><p v-if="turn.error" class="agent-error">{{ turn.error }}</p></div>
+        <div class="agent-response"><div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun</div><p v-if="turn.output" class="answer">{{ turn.output }}</p><p v-if="turn.state === 'running'" class="agent-history-status">{{ tr('任务仍在执行，正在同步结果…') }}</p><p v-if="turn.error" class="agent-error">{{ statusText(turn.error) }}</p></div>
       </article>
       <div v-if="!submittedPrompt && !turns.length && !historyLoading" class="agent-welcome"><span class="agent-emblem" aria-hidden="true">✳</span><h2>{{ tr('一起把想法') }}<br />{{ tr('做出来。') }}</h2><p>{{ tr('从一个小改动开始。') }}<br />{{ tr('描述你的想法，修改会直接出现在场景中。') }}</p><div class="agent-suggestions"><button v-for="item in suggestions" :key="item.title" :disabled="!projectId || busy" @click="useSuggestion(tr(item.prompt))">{{ tr(item.title) }} <ArrowUp :size="14" /></button></div></div>
       <template v-if="submittedPrompt">
         <p class="agent-user-message">{{ submittedPrompt }}</p>
         <div class="agent-response">
           <div class="agent-response-label"><span aria-hidden="true">✳</span> TC Fun <span v-if="running" class="agent-working" /></div>
-          <div v-if="events.length" class="agent-progress"><button :aria-expanded="detailsOpen" aria-controls="agent-event-list" @click="detailsOpen = !detailsOpen"><span>{{ running ? events[events.length - 1] : error ? tr('查看执行记录') : tr('执行完成') }}</span><ChevronDown :size="14" /></button><ol v-show="detailsOpen" id="agent-event-list"><li v-for="(event, index) in events" :key="index">{{ event }}</li></ol></div>
+          <div v-if="events.length" class="agent-progress"><button :aria-expanded="detailsOpen" aria-controls="agent-event-list" @click="detailsOpen = !detailsOpen"><span>{{ running ? statusText(events[events.length - 1] || '') : error ? tr('查看执行记录') : tr('执行完成') }}</span><ChevronDown :size="14" /></button><ol v-show="detailsOpen" id="agent-event-list"><li v-for="(event, index) in events" :key="index">{{ statusText(event) }}</li></ol></div>
           <p class="sr-only" role="status">{{ running ? tr('AI 正在执行任务') : answer ? tr('AI 已完成任务') : '' }}</p>
           <div class="agent-output" aria-live="polite"><p v-if="answer" class="answer">{{ answer }}</p></div>
           <TaskEvidence v-if="projectId && currentRunId && !running" :key="projectId + currentRunId" :project-id="projectId" :run-id="currentRunId" />
           <div v-if="checkpoints.length" class="agent-checkpoints"><p v-for="item in checkpoints" :key="item.phase" :title="item.revisionId"><Check :size="13" />{{ item.phase === 'start' ? tr('开始') : tr('结束') }}{{ tr('检查点：已落库') }}</p></div>
-          <p v-if="error" class="agent-error" role="alert">{{ tr(error) }}</p>
+          <p v-if="error" class="agent-error" role="alert">{{ statusText(error) }}</p>
         </div>
       </template>
     </div>

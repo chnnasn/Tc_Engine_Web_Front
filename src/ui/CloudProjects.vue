@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { locale, tr } from './locale'
+import { locale, statusText, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, ArrowLeft, Mail, LockKeyhole, Eye, EyeOff, Check, ShieldCheck, LogOut, FolderOpen, Cloud, RefreshCw, ChevronRight, UserRound, Users } from '@lucide/vue'
 import AppModal from './AppModal.vue'
@@ -134,8 +134,8 @@ const title = computed(() => passwordMode.value === 'change' ? '更新你的密�
       </aside>
       <section class="account-content" :aria-busy="busy">
         <div class="account-heading"><span class="account-eyebrow">{{ user ? 'YOUR CREATIVE ACCOUNT' : 'WELCOME TO TOMCAT' }}</span><h2>{{ tr(title) }}</h2><p>{{ passwordMode === 'change' ? tr('为你的创作空间换一把新钥匙。') : passwordMode !== 'none' ? tr('验证邮箱后，就可以设置新密码。') : user ? tr('管理登录信息，继续你的创作。') : stage === 'verify' ? tr('最后一步，验证这个邮箱属于你。') : mode === 'login' ? tr('登录邮箱，接着完成上次的灵感。') : tr('用邮箱创建账号，开启你的创作空间。') }}</p></div>
-        <div v-if="error" class="account-message account-message-error" role="alert">{{ tr(error) }}</div>
-        <div v-if="notice" class="account-message" role="status"><Check :size="16" />{{ tr(notice) }}</div>
+        <div v-if="error" class="account-message account-message-error" role="alert">{{ statusText(error) }}</div>
+        <div v-if="notice" class="account-message" role="status"><Check :size="16" />{{ statusText(notice) }}</div>
 
         <form v-if="passwordMode !== 'none'" class="account-form" @submit.prevent="submitPassword">
           <template v-if="passwordMode === 'forgot'">

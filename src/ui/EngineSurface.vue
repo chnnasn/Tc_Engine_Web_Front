@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { onBeforeUnmount, ref } from 'vue'
 import { EngineError, type Snapshot, type SceneState } from '../engine/protocol'
 import type { EngineDocument } from '../engine/storage'
@@ -75,7 +75,7 @@ defineExpose({ call, stop, saveLayout })
 <template>
   <div class="engine-surface">
     <iframe v-if="active" ref="iframe" :src="hostUrl" :title="kind === 'editor' ? tr('TomCat 原生编辑器') : tr('TomCat 游戏播放器')" allow="cross-origin-isolated; fullscreen" @load="connect" />
-    <div v-if="loading || error" class="engine-message" role="status">{{ tr(error || downloadStatus) }}</div>
+    <div v-if="loading || error" class="engine-message" role="status">{{ statusText(error || downloadStatus) }}</div>
   </div>
 </template>
 <style scoped>

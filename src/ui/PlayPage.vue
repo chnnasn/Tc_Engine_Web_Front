@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, TriangleAlert } from '@lucide/vue'
 import AppLink from './AppLink.vue'
@@ -47,7 +47,7 @@ onBeforeUnmount(() => controller.abort())
     <div v-else-if="error" class="empty-arcade" role="alert">
       <TriangleAlert :size="36" />
       <h2>{{ tr('无法打开这个作品') }}</h2>
-      <p>{{ tr(error) }}</p>
+      <p>{{ statusText(error) }}</p>
       <button class="button" @click="load">{{ tr('重试') }}</button>
     </div>
     <template v-else-if="game">
@@ -57,7 +57,7 @@ onBeforeUnmount(() => controller.abort())
           <p>{{ game.description || tr('创作者还没有写下介绍。') }}</p>
         </div>
       </header>
-      <p v-if="warning" class="local-note" role="alert"><TriangleAlert :size="15" /> {{ tr(warning) }}</p>
+      <p v-if="warning" class="local-note" role="alert"><TriangleAlert :size="15" /> {{ statusText(warning) }}</p>
       <p v-if="running" class="local-note" role="status">{{ tr('作品正在运行，Esc 无法退出；关闭页面即可结束。') }}</p>
       <div v-if="bytes" class="play-surface">
         <EngineSurface kind="player" :bytes="bytes" @ready="running = true" @error="error = $event; running = false" @exit="bytes = undefined; running = false; exited = true" />

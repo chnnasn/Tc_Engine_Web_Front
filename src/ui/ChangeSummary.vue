@@ -3,9 +3,9 @@ import { tr } from './locale'
 import type { sceneDiff } from '../engine/semantic-diff'
 defineProps<{ diff: ReturnType<typeof sceneDiff> }>()
 const display = (value: unknown) => {
-  if (value === null || value === undefined) return '无'
-  if (typeof value === 'object' && 'components' in value && Array.isArray(value.components)) return `${'name' in value ? value.name : '实体'}（${value.components.length} 个组件）`
-  if (typeof value === 'object' && 'values' in value) return '组件及其属性'
+  if (value === null || value === undefined) return tr('无')
+  if (typeof value === 'object' && 'components' in value && Array.isArray(value.components)) return `${'name' in value ? value.name : tr('实体')}${tr('（{name} 个组件）', value.components.length)}`
+  if (typeof value === 'object' && 'values' in value) return tr('组件及其属性')
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   return text.length > 250 ? text.slice(0, 250) + '…' : text
 }
@@ -14,7 +14,7 @@ const display = (value: unknown) => {
   <div class="semantic-diff">
     <p>{{ diff.total }} {{ tr('项场景变化') }}<span v-if="diff.truncated">{{ tr('（显示前') }} {{ diff.changes.length }} {{ tr('项）') }}</span></p>
     <p v-if="diff.archiveChanged && !diff.total">{{ tr('场景归档发生变化，可能涉及脚本挂载或未展开的属性。') }}</p>
-    <ul><li v-for="(change, index) in diff.changes" :key="index"><strong>{{ change.entity || tr('场景') }} · {{ change.component }} {{ change.property }}</strong><div><del>{{ display(change.before) }}</del> → <ins>{{ display(change.after) }}</ins></div></li></ul>
+    <ul><li v-for="(change, index) in diff.changes" :key="index"><strong>{{ change.entity || tr('场景') }} · {{ change.component }} {{ tr(change.property) }}</strong><div><del>{{ display(change.before) }}</del> → <ins>{{ display(change.after) }}</ins></div></li></ul>
     <small>{{ tr('包含期间发生的人工编辑；场景差异不覆盖所有脚本和资源内容。') }}</small>
   </div>
 </template>

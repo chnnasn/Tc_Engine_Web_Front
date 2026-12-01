@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { onMounted, ref } from 'vue'
 import type { EngineCall } from '../engine/automation'
 import type { Snapshot } from '../engine/protocol'
@@ -51,7 +51,7 @@ onMounted(() => void perform(refresh))
 <template>
   <aside class="workspace-panel" :aria-label="tr('项目工具')">
     <header><strong>{{ tr('项目工具') }}</strong><button @click="emit('close')">{{ tr('关闭') }}</button></header>
-    <p v-if="error" role="alert">{{ tr(error) }}</p>
+    <p v-if="error" role="alert">{{ statusText(error) }}</p>
     <p v-if="parent">{{ tr('试验副本 · 基线') }} {{ parent.baseRevisionId.slice(0, 8) }}{{ tr('。修改只保存到此副本。') }}</p>
     <button :disabled="busy || disabled" @click="emit('fork')">{{ tr('创建试验副本') }}</button>
     <p class="hint">{{ tr('复制完整场景、脚本与资源，保存为独立云端项目；打开后使用新的引擎会话。') }}</p>

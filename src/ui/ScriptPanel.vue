@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { Code2, FileCode2, PanelRightClose, Plus, Trash2, Upload } from '@lucide/vue'
 const CodeEditor = defineAsyncComponent(() => import('./CodeEditor.vue'))
@@ -183,8 +183,8 @@ defineExpose({ refresh, flushDraft })
       </div>
       <div v-else class="script-empty"><Code2 :size="30" :stroke-width="1.3" /><h2>{{ tr('给场景添一点逻辑。') }}</h2><p>{{ tr('输入类名新建脚本，') }}<br />{{ tr('或导入已有的 .cs 文件。') }}</p></div>
       <div v-if="rebuildNeeded" class="rebuild" role="alert"><p>{{ tr('脚本已修改，需要重建会话后重新编译，才能运行新代码。') }}</p><button class="button" :disabled="busy || dirty" @click="rebuild">{{ tr('重建引擎会话') }}</button><p v-if="dirty">{{ tr('请先保存脚本。') }}</p></div>
-      <p v-if="message" class="message" role="alert">{{ tr(message) }}</p>
-      <ul v-if="diagnostics.length" class="diagnostics" :aria-label="tr('编译诊断')"><li v-for="(diagnostic, index) in diagnostics" :key="index" :class="diagnostic.severity"><b>{{ diagnostic.code }}</b><span>{{ diagnostic.message }}</span><em v-if="diagnostic.file">{{ diagnostic.file }}:{{ diagnostic.line }}:{{ diagnostic.column }}</em></li></ul>
+      <p v-if="message" class="message" role="alert">{{ statusText(message) }}</p>
+      <ul v-if="diagnostics.length" class="diagnostics" :aria-label="tr('编译诊断')"><li v-for="(diagnostic, index) in diagnostics" :key="index" :class="diagnostic.severity"><b>{{ diagnostic.code }}</b><span>{{ statusText(diagnostic.message) }}</span><em v-if="diagnostic.file">{{ diagnostic.file }}:{{ diagnostic.line }}:{{ diagnostic.column }}</em></li></ul>
     </div>
     <footer class="script-actions">
       <div class="compile-status"><span class="state" :class="stateClass">{{ tr(state) }}</span><span v-if="installed && !dirty" class="ok-note" role="status">{{ tr('可在场景中运行预览') }}</span></div>

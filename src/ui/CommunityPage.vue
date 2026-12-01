@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { useAccess } from './access'
 import { onMounted, ref, watch } from 'vue'
 import { ChevronRight, MessageSquare, Pin, Plus, Send } from '@lucide/vue'
@@ -59,7 +59,7 @@ async function publish() {
 <template>
   <main id="main-content" class="page community-page">
     <div class="page-topline"><div class="page-intro"><span class="eyebrow">MADE BETTER, TOGETHER</span><h1>{{ tr('创作者社区') }}<span class="green-dot">.</span></h1><p>{{ tr('聊聊游戏，分享进展，也为彼此的想法加一点油。') }}</p></div><button class="button button-primary" @click="async () => { if (await requireLogin()) compose = true }"><Plus :size="16" />{{ tr('发起话题') }}</button></div>
-    <p v-if="error" class="danger-text" role="alert">{{ tr(error) }} <button class="button" @click="load">{{ tr('重试') }}</button></p>
+    <p v-if="error" class="danger-text" role="alert">{{ statusText(error) }} <button class="button" @click="load">{{ tr('重试') }}</button></p>
     <div class="community-layout">
       <div class="community-main">
         <div class="section-index"><span>THE CONVERSATION</span><span>{{ total }} {{ tr('个话题 · 创作手记') }}</span></div>
@@ -77,7 +77,7 @@ async function publish() {
 
     <AppModal v-if="compose && user" :title="tr('分享你的新想法')" wide @close="compose = false">
       <p class="dialog-description">{{ tr('开发日常、创作问题，或者一个值得分享的小发现。') }}</p>
-      <form @submit.prevent="publish"><label class="field-label" for="topic-title">{{ tr('话题标题') }}</label><input id="topic-title" v-model="title" class="text-input" required autofocus maxlength="80" :placeholder="tr('用一句话说说你想聊什么')" /><label class="field-label" for="topic-category">{{ tr('选择分类') }}</label><select id="topic-category" v-model="postCategory" class="text-input"><option v-for="item in topicCategories.slice(1)" :key="item" :value="item">{{ tr(item) }}</option></select><label class="field-label" for="topic-content">{{ tr('正文') }}</label><textarea id="topic-content" v-model="content" class="text-input compose-textarea" required maxlength="5000" :placeholder="tr('从这里开始，慢慢说。')" /><p class="local-note">{{ tr('发布后所有人都能看到此话题。') }}</p><p v-if="publishError" class="danger-text" role="alert">{{ tr(publishError) }}</p><div class="dialog-actions"><button class="button" type="button" :disabled="publishing" @click="compose = false">{{ tr('取消') }}</button><button class="button button-primary" :disabled="publishing || !title.trim() || !content.trim()"><Send :size="15" />{{ publishing ? tr('正在发布…') : tr('发布话题') }}</button></div></form>
+      <form @submit.prevent="publish"><label class="field-label" for="topic-title">{{ tr('话题标题') }}</label><input id="topic-title" v-model="title" class="text-input" required autofocus maxlength="80" :placeholder="tr('用一句话说说你想聊什么')" /><label class="field-label" for="topic-category">{{ tr('选择分类') }}</label><select id="topic-category" v-model="postCategory" class="text-input"><option v-for="item in topicCategories.slice(1)" :key="item" :value="item">{{ tr(item) }}</option></select><label class="field-label" for="topic-content">{{ tr('正文') }}</label><textarea id="topic-content" v-model="content" class="text-input compose-textarea" required maxlength="5000" :placeholder="tr('从这里开始，慢慢说。')" /><p class="local-note">{{ tr('发布后所有人都能看到此话题。') }}</p><p v-if="publishError" class="danger-text" role="alert">{{ statusText(publishError) }}</p><div class="dialog-actions"><button class="button" type="button" :disabled="publishing" @click="compose = false">{{ tr('取消') }}</button><button class="button button-primary" :disabled="publishing || !title.trim() || !content.trim()"><Send :size="15" />{{ publishing ? tr('正在发布…') : tr('发布话题') }}</button></div></form>
     </AppModal>
   </main>
 </template>

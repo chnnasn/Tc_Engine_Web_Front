@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { locale, tr } from './locale'
+import { locale, statusText, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowUpRight, Gamepad2, Play, RefreshCw, Search } from '@lucide/vue'
 import { ArcadeError, listPublishedGames, type PublishedGame } from '../engine/arcade'
@@ -44,7 +44,7 @@ onBeforeUnmount(() => { request++ })
       <button class="button" :disabled="loading" @click="load"><RefreshCw :size="14" />{{ tr('刷新作品') }}</button>
     </div>
     <div v-if="loading" class="published-state" role="status"><RefreshCw :size="23" /><strong>{{ tr('正在加载玩家作品…') }}</strong></div>
-    <div v-else-if="error" class="published-state" role="alert"><Gamepad2 :size="28" /><strong>{{ tr('玩家作品暂时无法加载') }}</strong><p>{{ tr(error) }}</p><button class="button" @click="load">{{ tr('重试') }}</button></div>
+    <div v-else-if="error" class="published-state" role="alert"><Gamepad2 :size="28" /><strong>{{ tr('玩家作品暂时无法加载') }}</strong><p>{{ statusText(error) }}</p><button class="button" @click="load">{{ tr('重试') }}</button></div>
     <div v-else-if="!games.length" class="published-state published-empty"><span class="published-state-icon"><Gamepad2 :size="28" /></span><div><h3>{{ tr('还没有已发布的玩家作品') }}</h3><p>{{ tr('在编辑器中保存并发布作品，让大家从这里发现你的世界。') }}</p></div><AppLink href="/projects" class="button button-primary">{{ tr('去创作') }}<ArrowUpRight :size="15" /></AppLink></div>
     <div v-else-if="!filtered.length" class="published-state"><Search :size="25" /><strong>{{ tr('没有找到匹配的玩家作品') }}</strong><p>{{ tr('换个关键词，或查看全部已发布作品。') }}</p><button class="button" @click="query = ''">{{ tr('清空搜索') }}</button></div>
     <div v-else class="published-grid">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Check, CloudUpload, ExternalLink, LoaderCircle, TriangleAlert, Undo2 } from '@lucide/vue'
 import AppModal from './AppModal.vue'
@@ -81,7 +81,7 @@ onBeforeUnmount(() => { request++; stopPolling() })
       </div>
       <div v-else-if="failed" class="publish-state failed" role="alert">
         <TriangleAlert :size="20" />
-        <div><strong>{{ tr('发布失败') }}</strong><p>{{ state?.error || tr('打包工具未能产出游戏包。') }}</p></div>
+        <div><strong>{{ tr('发布失败') }}</strong><p>{{ statusText(state?.error || '打包工具未能产出游戏包。') }}</p></div>
       </div>
       <div v-else-if="published" class="publish-state ok">
         <Check :size="20" />

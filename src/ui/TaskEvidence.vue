@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { ref } from 'vue'
 import { platformUnavailable, serviceUnavailableMessage } from '../engine/service-error.ts'
 import ChangeSummary from './ChangeSummary.vue'
@@ -23,7 +23,7 @@ async function load(reset = true) {
 <template>
   <details class="task-evidence" @toggle="($event.target as HTMLDetailsElement).open && load()">
     <summary>{{ tr('执行证据与变更') }}</summary>
-    <p v-if="error" role="alert">{{ tr(error) }}</p><p v-if="busy">{{ tr('正在读取…') }}</p>
+    <p v-if="error" role="alert">{{ statusText(error) }}</p><p v-if="busy">{{ tr('正在读取…') }}</p>
     <p v-if="!busy && !events.length">{{ tr('此任务没有已记录的工具调用。') }}</p>
     <article v-for="event in events" :key="event.id">
       <strong>{{ event.tool }} · {{ event.state }}</strong>

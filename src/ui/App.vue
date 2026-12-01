@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LanguageToggle from './LanguageToggle.vue'
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue'
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, Cloud, FolderOpen, Gamepad2, Plus, Settings2, UserRound } from '@lucide/vue'
 import { isProjects, isStringArray, nowLabel, uid, type Game, type Project } from './data'
@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
         <div ref="accountArea" class="account-area">
           <button ref="accountTrigger" class="account-trigger" :aria-label="tr('打开我的账户')" aria-controls="account-popover" :aria-expanded="accountOpen" @click="toggleAccount"><span class="avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="17" /></span><ChevronDown :size="13" /></button>
           <div v-if="accountOpen" id="account-popover" class="account-menu" :aria-label="tr('我的账户')">
-            <div class="menu-identity"><span class="menu-avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="21" /></span><div><span class="menu-caption">{{ account ? (account.isAdmin ? tr('管理员') : tr('普通用户')) : tr('欢迎来到 TomCat') }}</span><strong :title="account?.email">{{ account ? (account.displayName || account.email) : tr('开始你的创作之旅') }}</strong><span class="menu-status">{{ tr(accountStatus) }}</span></div></div>
+            <div class="menu-identity"><span class="menu-avatar"><template v-if="account"><img v-if="account.avatarUrl" :src="account.avatarUrl" alt="" class="account-avatar-image" /><template v-else>{{ (account.displayName || account.email).slice(0, 1).toUpperCase() }}</template></template><UserRound v-else :size="21" /></span><div><span class="menu-caption">{{ account ? (account.isAdmin ? tr('管理员') : tr('普通用户')) : tr('欢迎来到 TomCat') }}</span><strong :title="account?.email">{{ account ? (account.displayName || account.email) : tr('开始你的创作之旅') }}</strong><span class="menu-status">{{ statusText(accountStatus) }}</span></div></div>
             <div class="menu-group"><button class="menu-row" :aria-label="account ? tr('管理云端账号') : tr('登录 / 注册')" @click="cloudAccountOpen = true; accountOpen = false"><Settings2 :size="18" /><span><strong>{{ account ? tr('管理云端账号') : tr('登录 / 注册') }}</strong><small>{{ account ? tr('邮箱、安全与登录设置') : tr('保存项目，同步你的创作') }}</small></span><ChevronRight :size="15" /></button></div>
             <div class="menu-group"><AppLink class="menu-row" href="/projects"><FolderOpen :size="18" /><span><strong>{{ tr('项目工作台') }}</strong><small>{{ tr('继续未完成的想法') }}</small></span><ChevronRight :size="15" /></AppLink><AppLink class="menu-row" href="/profile"><Bookmark :size="18" /><span><strong>{{ tr('个人主页') }}</strong><small>{{ tr('头像、昵称与我的收藏') }}</small></span><ChevronRight :size="15" /></AppLink></div>
             <div v-if="account?.isAdmin" class="menu-group"><AppLink class="menu-row" href="/admin"><Settings2 :size="18" /><span><strong>{{ tr('管理后台') }}</strong><small>{{ tr('数据概览与社区维护') }}</small></span><ChevronRight :size="15" /></AppLink></div>
@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
     <div class="access-copy"><span class="eyebrow">YOUR SPACE TO CREATE</span>
     <h1>{{ accountReady ? tr('登录后继续') : tr('正在验证登录状态…') }}</h1>
     <p>{{ tr('编辑器、项目与收藏需要登录云端账号。游客可以游玩大厅作品、浏览论坛；发帖和评论需要登录。') }}</p>
-    <p v-if="accountReady">{{ tr(accountStatus) }}</p>
+    <p v-if="accountReady">{{ statusText(accountStatus) }}</p>
     <button v-if="accountReady" class="button button-primary" @click="openLogin">{{ tr('登录 / 注册') }}</button>
     <AppLink href="/" class="button">{{ tr('返回游戏大厅') }}</AppLink>
     </div>
@@ -272,7 +272,7 @@ onBeforeUnmount(() => {
 
   <footer v-if="!isEditor" class="site-footer"><div><AppLink href="/" class="footer-brand">tomcat.</AppLink><span>{{ tr('让好玩的想法发生。') }}</span></div><span>{{ tr('登录创作 · 云端保存') }}</span><span>© 2026 TomCat</span></footer>
   <div v-if="storageError" class="storage-warning" role="alert">{{ tr('浏览器存储不可用，当前修改将在关闭页面后丢失。') }}</div>
-  <div v-if="toast" class="toast" role="status"><Check :size="17" />{{ tr(toast) }}</div>
+  <div v-if="toast" class="toast" role="status"><Check :size="17" />{{ statusText(toast) }}</div>
 
   <CloudProjects v-if="cloudAccountOpen" @close="closeCloudAccount" />
   <AppModal v-if="newProject" :title="tr('开始一个新项目')" @close="newProject = false">

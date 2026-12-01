@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Game } from './data'
 import AppModal from './AppModal.vue'
@@ -85,10 +85,10 @@ onBeforeUnmount(stop)
     <p class="local-note">{{ game.controls ? tr('请使用桌面键盘与鼠标，点击游戏画面后操作。首次打开需要加载引擎，请稍候。') : tr('首次打开需要加载引擎，请稍候。点击游戏画面后即可操作。') }}</p>
     <details v-if="game.controls?.length" class="player-controls"><summary>{{ tr('查看操作说明') }}</summary><div><span v-for="control in game.controls" :key="control.key"><kbd>{{ control.key }}</kbd>{{ control.action }}</span></div></details>
     <p v-if="loading" role="status">{{ tr('正在加载游戏资源…') }}</p>
-    <p v-else-if="error" role="alert">{{ tr(error) }}<span v-if="hint" class="player-hint">{{ tr(hint) }}</span></p>
+    <p v-else-if="error" role="alert">{{ statusText(error) }}<span v-if="hint" class="player-hint">{{ statusText(hint) }}</span></p>
     <p v-if="running" class="player-status" role="status">{{ game.title }} {{ tr('已就绪') }}</p>
     <div v-if="bytes" ref="stage" class="runtime-player"><EngineSurface :key="generation" kind="player" :bytes="bytes" @ready="running = true" @error="engineError" @exit="emit('close')" /></div>
-    <p v-if="fullscreenError" role="status">{{ tr(fullscreenError) }}</p>
+    <p v-if="fullscreenError" role="status">{{ statusText(fullscreenError) }}</p>
     <div class="dialog-actions"><button v-if="running" class="button" @click="fullscreen">{{ tr('全屏游玩') }}</button><button v-if="bytes" class="button" @click="stop">{{ tr('停止') }}</button><button v-else-if="!loading" class="button" @click="load">{{ error ? tr('重试') : tr('重新加载') }}</button><button class="button button-primary" @click="emit('close')">{{ tr('关闭播放器') }}</button></div>
   </AppModal>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LanguageToggle from './LanguageToggle.vue'
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import './editor-theme.css'
 import EngineSurface from './EngineSurface.vue'
@@ -418,7 +418,7 @@ defineExpose({ prepareLeave })
     <header class="native-toolbar">
         <LanguageToggle />
       <button class="button" :disabled="leaving" @click="navigate('/projects')">{{ tr('返回项目') }}</button>
-      <div class="editor-project-info"><strong class="editor-project-name" :title="project.name">{{ project.name }}</strong><span class="editor-save-status" role="status" :title="saveStatus">{{ tr(saveStatus) }}</span></div>
+      <div class="editor-project-info"><strong class="editor-project-name" :title="project.name">{{ project.name }}</strong><span class="editor-save-status" role="status" :title="statusText(saveStatus)">{{ statusText(saveStatus) }}</span></div>
       <button class="button" :disabled="!editing || busy" @click="fileInput?.click()">{{ tr('导入图片') }}</button>
       <button ref="scriptTrigger" class="button" :class="{ 'agent-active': scriptOpen }" :disabled="!status" :aria-expanded="scriptOpen" aria-controls="editor-script-panel" @click="toggleScript">{{ tr('C# 脚本') }}</button>
       <button ref="agentTrigger" class="button" :class="{ 'agent-active': agentOpen }" :disabled="!status" :aria-expanded="agentOpen" aria-controls="editor-agent-panel" @click="toggleAgent">{{ tr('AI 助手') }}</button>
@@ -427,7 +427,7 @@ defineExpose({ prepareLeave })
       <input ref="fileInput" hidden type="file" accept=".png,.jpg,.jpeg,.tga" @change="importImage" />
     </header>
 
-    <div v-if="failure" class="native-notice" role="alert">{{ tr(failure) }}</div>
+    <div v-if="failure" class="native-notice" role="alert">{{ statusText(failure) }}</div>
     <div class="editor-workspace">
     <EngineSurface v-if="initialized && !failure" :key="surfaceKey" ref="surface" kind="editor" :name="project.name" :template="project.template" :document="stored" :cloud-project-id="binding?.projectId" @ready="ready" @state="updateStatus" @actions="actions" @error="failure = $event" />
     <div v-else-if="!failure" class="native-notice">{{ tr('正在读取项目…') }}</div>

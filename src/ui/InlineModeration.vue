@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr } from './locale'
+import { statusText, tr } from './locale'
 import { ref } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import { useAccess } from './access'
@@ -20,7 +20,7 @@ async function remove() {
 }
 </script>
 <template>
-  <template v-if="user?.isAdmin"><button class="inline-delete" @click="open = true; error = ''; reason = ''"><Trash2 :size="13" />{{ kind === 'replies' ? tr('删除回复') : tr('删除话题') }}</button><AppModal v-if="open" :title="kind === 'replies' ? tr('删除这条回复') : tr('删除这个话题')" @close="!busy && (open = false)"><p class="dialog-description">{{ kind === 'replies' ? tr('此回复将永久删除。') : tr('此话题及全部回复将永久删除。') }}{{ tr('操作会记录到管理日志中。') }}</p><form @submit.prevent="remove"><label for="inline-delete-reason" class="field-label">{{ tr('删除原因') }}</label><textarea id="inline-delete-reason" v-model="reason" class="text-input" rows="3" maxlength="500" required autofocus /><p v-if="error" class="danger-text" role="alert">{{ tr(error) }}</p><div class="dialog-actions"><button class="button" type="button" :disabled="busy" @click="open = false">{{ tr('取消') }}</button><button class="button button-primary" :disabled="busy || !reason.trim()">{{ busy ? tr('正在删除…') : tr('确认删除') }}</button></div></form></AppModal></template>
+  <template v-if="user?.isAdmin"><button class="inline-delete" @click="open = true; error = ''; reason = ''"><Trash2 :size="13" />{{ kind === 'replies' ? tr('删除回复') : tr('删除话题') }}</button><AppModal v-if="open" :title="kind === 'replies' ? tr('删除这条回复') : tr('删除这个话题')" @close="!busy && (open = false)"><p class="dialog-description">{{ kind === 'replies' ? tr('此回复将永久删除。') : tr('此话题及全部回复将永久删除。') }}{{ tr('操作会记录到管理日志中。') }}</p><form @submit.prevent="remove"><label for="inline-delete-reason" class="field-label">{{ tr('删除原因') }}</label><textarea id="inline-delete-reason" v-model="reason" class="text-input" rows="3" maxlength="500" required autofocus /><p v-if="error" class="danger-text" role="alert">{{ statusText(error) }}</p><div class="dialog-actions"><button class="button" type="button" :disabled="busy" @click="open = false">{{ tr('取消') }}</button><button class="button button-primary" :disabled="busy || !reason.trim()">{{ busy ? tr('正在删除…') : tr('确认删除') }}</button></div></form></AppModal></template>
 </template>
 <style scoped>
 .inline-delete{display:inline-flex;align-items:center;gap:5px;padding:5px 0;border:0;background:none;color:#a65036;font-size:12px;cursor:pointer}.inline-delete:hover{text-decoration:underline}
